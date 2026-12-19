@@ -1,27 +1,50 @@
 /*
- * AR-6S | UNCOMPILED / PC-modeled starter code. Compile and calibrate on hardware.
- * Servos MUST use an external 5V–6V 10A PSU (6V 10A option). Common ground
- * to Arduino GND. NEVER power servos from Arduino 5V. Keep V+ and VCC separate.
- * Upload with motor power OFF. Support near home. Test ONE unloaded joint
- * at a time. First pulses can cause immediate motion. Use a physical V+ switch.
- * 115200 baud, LF: J,90,90,90,90,90,45 | HOME | STATUS | S (hold)
+ * AR-6S | 6-Channel Serial Arm Firmware (Arduino UNO R3/R4 + PCA9685 @ 0x40).
+ *
+ * HARDWARE SAFETY RULES (READ BEFORE POWERING ON):
+ * - Servos MUST use an external 5V-6V 10A PSU. NEVER power servos from Arduino 5V.
+ * - Tie PSU (-) to PCA9685 terminal (-) and Arduino GND to PCA9685 GND header (common GND).
+ * - Keep V+ and VCC strictly separate. Fit a >=10A DC physical V+ cutoff switch (E-stop).
+ * - Upload firmware with motor power OFF. Support the arm near home before enabling V+.
+ * - Calibrate ONE unloaded joint at a time at 90 deg (1500 us) before fitting horns.
+ * - Cut V+ power immediately if any servo buzzes, binds, or runs hot.
+ *
+ * Serial protocol: 115200 baud, LF (\n):
+ *   J,j0,j1,j2,j3,j4,j5 | HOME | H | STATUS | ? | S (hold)
  */
+#ifndef FIRMWARE_HOST_TEST
 #include <Wire.h>
 #include <Adafruit_PWMServoDriver.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 
 Adafruit_PWMServoDriver driver(0x40);
-// Channels: base, shoulder, elbow, wrist pitch, wrist roll, gripper.
-// Provisional limits and pulse widths. Match each servo before fitting horns.
+// Channels 0..5: base, shoulder, elbow, wrist pitch, wrist roll, gripper.
+// Provisional limits and pulse widths. Match each unloaded servo before fitting horns.
 const uint8_t JOINTS = 6;
 const float lowAngle[]  = {20, 30, 20, 20, 20, 40};
 const float highAngle[] = {160, 150, 160, 160, 160, 120};
 const float homePos[]   = {90, 90, 90, 90, 90, 90};
 const float degPerSec[] = {60, 45, 60, 90, 120, 120};
+
+// Active default: conservative 1000-2000 us bench-safe window (prevents end-stop slamming).
+// Keep 1500 us centered at 90 deg; widen per channel ONLY after unloaded stop tests.
 const uint16_t minUs[]  = {1000, 1000, 1000, 1000, 1000, 1000};
 const uint16_t maxUs[]  = {2000, 2000, 2000, 2000, 2000, 2000};
+
+// --- Calibration Preset: Tier Low (MG996R ch0-3 + MG90S ch4-5) ---
+// Uncomment and replace active minUs/maxUs after verifying unloaded endpoints:
+// const uint16_t minUs[]  = {600, 600, 600, 600, 600, 600};
+// const uint16_t maxUs[]  = {2400, 2400, 2400, 2400, 2400, 2400};
+
+// --- Calibration Preset: Tier Medium (DS3218 ch0,2 + DS3225 ch1 + MG996R ch3 + MG90D ch4-5) ---
+// DS3218/DS3225 180-deg servos span ~500-2500 us; MG90D turns ~90 deg on 1000-2000 us
+// and needs ~750-2250 us (or tuned per unit) for wider wrist/gripper travel:
+// const uint16_t minUs[]  = {500, 500, 500, 600, 750, 750};
+// const uint16_t maxUs[]  = {2500, 2500, 2500, 2400, 2250, 2250};
+
 float positionDeg[JOINTS], target[JOINTS];
 uint32_t startAt[JOINTS], lastTick;
 uint8_t initialized = 0;
@@ -35,7 +58,7 @@ void outputJoint(uint8_t i) {
 }
 
 float stepTowards(float current, float goal, float delta) {
-  if (fabs(goal - current) <= delta) return goal;
+  if (fabsf(goal - current) <= delta) return goal;
   return current + (goal > current ? delta : -delta);
 }
 
@@ -68,9 +91,14 @@ void parseLine(char *s) {
     for (uint8_t i = 0; i < JOINTS; ++i) {
       if (*p != ',') { Serial.println(F("ERR,count")); return; }
       ++p;
-      char *end;
-      angles[i] = strtod(p, &end);
-      if (end == p || !isfinite(angles[i])) { Serial.println(F("ERR,number")); return; }
+      char *end = nullptr;
+      double parsed = strtod(p, &end);
+      float angle = (float)parsed;
+      if (end == p || !isfinite(parsed) || !isfinite(angle)) {
+        Serial.println(F("ERR,number"));
+        return;
+      }
+      angles[i] = angle;
       p = end;
     }
     if (*p) { Serial.println(F("ERR,extra")); return; }
@@ -81,7 +109,7 @@ void parseLine(char *s) {
 
 void readSerial() {
   for (uint8_t budget = 32; budget && Serial.available(); --budget) {
-    char c = Serial.read();
+    char c = (char)Serial.read();
     if (c == '\n') {
       line[used] = 0;
       if (invalid) Serial.println(F("ERR,line"));

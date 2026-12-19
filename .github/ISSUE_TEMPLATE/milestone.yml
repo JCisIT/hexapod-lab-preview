@@ -1,0 +1,63 @@
+name: Milestone Progress Update
+description: Track a Hexapod.info build milestone (Phase 0-3) before updating progress.json
+title: "[Milestone] Phase X: "
+labels:
+  - milestone
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to plan or close a build milestone. When ready, update `progress.json` via Team Edit Mode or a Pull Request so the live progress page updates.
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Milestone Phase
+      options:
+        - "Phase 0: Choose the build"
+        - "Phase 1: First motion"
+        - "Phase 2: Coordinated motion"
+        - "Phase 3: Vision demo"
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Target Build
+      options:
+        - "AR-6S (Serial Robotic Arm)"
+        - "HEX-6P (Stewart Platform)"
+        - "Shared / Infrastructure"
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Target Status
+      options:
+        - doing
+        - done
+        - todo
+    validations:
+      required: true
+  - type: input
+    id: percent
+    attributes:
+      label: Percent Complete (0-100)
+      placeholder: "e.g. 50 or 100"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed Bench Results / Milestone Note
+      description: One or two sentences describing what actually worked on the bench or what is blocking progress.
+      placeholder: "e.g. Printed base and shoulder bracket at DAMLab. DS3225 centered at 90 deg; soft limits verified unloaded."
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Handoff Checks
+      options:
+        - label: progress.json updated (or planned in the closing PR)
+        - label: Bench safety rules followed (external 5V-6V 10A PSU, common GND, unloaded single-joint test first)

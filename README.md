@@ -1,79 +1,124 @@
-# HEXAPOD.INFO · Taedyn’s open robotics lab
+# HEXAPOD.INFO · Taedyn’s Open Robotics Lab
 
-Taedyn, start with a motion you want Kasper and JC to see. A good first demo is moving a small block between two ruler marks. You can try the math today with a laptop and no Raspberry Pi.
+Welcome **Taedyn**, **JC**, and **Kasper**! This repository hosts the **Hexapod.info** open robotics workbench for Oregon State University: compare our two flagship builds (**AR-6S** and **HEX-6P**) across **Low / Medium / High** budgets, inspect 14 watertight 3D print STLs in a zero-dependency browser 3D viewer, verify motion and torque limits before ordering parts, run `$0` laptop webcam vision, and publish milestone updates via **Team Edit Mode**.
 
-## Pick a machine
+Open [the lab workbench](index.html) directly in your browser (works 100% offline over `file://` via [`assets/fallback-data.js`](assets/fallback-data.js) and online on GitHub Pages) or view the [compact two-build comparison](inline-model-preview.html).
 
-Open [the lab](index.html) directly in your browser. The drawings, calculations and a progress snapshot work offline. The [compact comparison](inline-model-preview.html) is a separate, temporary selector. Choosing a card never sends commands, changes files or orders parts.
+---
 
-1. **AR-6S · recommended first.** Choose Open simulator. Set X to 350 mm, Z and wrist pitch to 0°, and payload to 100 g. Expect about 10.17 kg·cm at the shoulder and 4.86 at the elbow. Increase to 200 g to see the warning. Try the yaw and gripper controls and copy a valid command. This “6-DOF” layout has five positioning/orientation axes plus the gripper.
-2. **HEX-6P · parallel Stewart platform.** Explore surge, sway, heave, roll, pitch and yaw. A rotation matrix transforms the upper joints. Each distance is measured from servo shaft to transformed anchor. A horn and fixed rod must span that distance. Try the heave extremes to see limits. The diagram’s dimensions are simulation assumptions, not a drawing for fabrication. Check joint swing, mirrored servo signs and clearances before printing.
-3. **HEX-18 · walking hexapod.** Change speed, stride and turn, then enable the optional front arm. The illustrated gait alternates tripods. The peak meter multiplies the MG996R stall-current range by 18 or 21. It is independent of speed. Plan a separate power system and two PWM boards. No walker or platform firmware is included.
+## Two Flagship Builds (+ Parked Phase 3+)
 
-Record the choice in [progress.json](progress.json) once agreed. For the first bench build the AR-6S research cart totals $164.29 (?) before tax, shipping, tools, hardware and printed parts. The $146–$184 (?) range includes substitutions. The cheaper DS3218 shoulder reaches only 1.77× at 5 V. Use the DS3225 shoulder for the modeled 350 mm / 100 g design. The 400 mm / 200 g redesign fails 2× even at the higher reference voltage. The Stewart estimate adds $36–$108 (?) to shared electronics, plus material.
+| Build | Architecture | Low Tier | Medium Tier *(Recommended)* | High Tier | 3D Print Pack |
+|---|---|---|---|---|---|
+| **AR-6S** *(Recommended First)* | 5 axes + parallel gripper | **$116.95** `(?)` *(280 mm / 50 g derated, MG996R)* | **$192.29** `(?)` *(350 mm / 100 g, DS3225 shoulder, 2.41× margin)* | **$226.19** `(?)` *(380 mm / 250 g, Feetech STS3215 + Pololu #3551 + XIAO Sense)* | **8 STLs · 289.3 g · 9.7h** *(220×220 mm bed)* |
+| **HEX-6P** | 6-DOF Rotary Stewart Platform | **$126.41** `(?)` *(**$53.93** add-on w/ AR-6S electronics)* | **$251.03** `(?)` *(**$164.49** add-on + BNO085 IMU)* | **$357.38** `(?)` *(**$288.38** add-on, STS3215 + HuskyLens + Laser Plates)* | **6 STLs / 32 parts · 468.7 g · 18.6h** *(155.4 g small parts w/ High laser plates)* |
 
-## Bench power and firmware
+- **Why AR-6S first?** Fastest path to `$0` laptop webcam pick-and-place between two ruler marks, and its **Arduino UNO R4 Minima, PCA9685, 5V–6V 10A PSU, 1000 µF capacitor, jumpers, and 10A E-stop switch** carry straight over to **HEX-6P**.
+- **Why Low tier derates AR-6S to 280 mm / 50 g:** At 350 mm / 100 g, static shoulder torque hits `10.17 kg·cm` — exceeding an MG996R's `9.4 kg·cm @ 4.8V` stall rating (`0.92×`). Medium tier steps up to a **DS3225MG** shoulder (`24.5 kg·cm @ 5V` → `2.41×` margin).
+- **Phase 3+ Parked Builds:** **HEX-18** (`~$220 (?)`, 18 servos + 2× PCA9685 + high-current BEC/LiPo), stepper arms (**Annin AR2 / AR4 / BCN3D Moveo**), and Linux SBC upgrades (**Raspberry Pi 5 / Jetson Orin Nano Super**) are intentionally parked until **AR-6S** or **HEX-6P** is solid on the bench.
 
-**[arm_controller.ino](firmware/arm_controller/arm_controller.ino) is uncompiled / PC-modeled starter code. Servos MUST use an external 5V–6V 10A PSU with common ground to Arduino GND. NEVER power them from the Arduino 5V pin.** The priced cart uses 5 V. A 6 V 10 A alternative needs output, connector and individual servo voltage checks. Keep motor power off during wiring and upload.
+---
+
+## Low / Medium / High Cost Sheets & OSU Print Rates
+
+All structured BOM carts, torque/stroke specs, and print options live in [`data/builds.json`](data/builds.json), with detailed markdown sheets and CSV exports:
+
+- **AR-6S:** [`docs/bom/ar6s-cost-sheets.md`](docs/bom/ar6s-cost-sheets.md) · [`docs/bom/ar6s-bom.csv`](docs/bom/ar6s-bom.csv)
+- **HEX-6P:** [`docs/bom/hex6p-cost-sheets.md`](docs/bom/hex6p-cost-sheets.md) · [`docs/bom/hex6p-bom.csv`](docs/bom/hex6p-bom.csv)
+- **Research References:** [`01-bom-arduino-electronics.md`](docs/research/01-bom-arduino-electronics.md) · [`02-vision-without-pi.md`](docs/research/02-vision-without-pi.md) · [`03-cad-repos-student-workflow.md`](docs/research/03-cad-repos-student-workflow.md)
+
+| Print Source | Rate | AR-6S (`289.3 g`) | HEX-6P Full (`468.7 g`) | HEX-6P High Small Parts (`155.4 g`) |
+|---|---:|---:|---:|---:|
+| **OSU 3D Printing Club** | `$0.000/g` | `$0.00` | `$0.00` | `$0.00` |
+| **Personal PLA+/PETG Spool** | `$0.024/g` | `$6.94` | `$11.25` | `$3.73` |
+| **OSU TekBots Shop** | `$0.200/g` | `$57.86` | `$93.74` | `$31.08` |
+
+Prices checked **2026-12-16** in USD before shipping, tax, and import fees. `(?)` indicates variable or estimated listings.
+
+---
+
+## Parametric CAD & 14 Watertight STLs
+
+Parametric OpenSCAD designs, printable binary STLs, assembly guides, and manifests live under [`cad/`](cad/ar6s/ASSEMBLY.md):
+
+- **AR-6S CAD:** [`cad/ar6s/ar6s_parametric.scad`](cad/ar6s/ar6s_parametric.scad) · [`cad/ar6s/ASSEMBLY.md`](cad/ar6s/ASSEMBLY.md) · [`cad/ar6s/PRINT_MANIFEST.json`](cad/ar6s/PRINT_MANIFEST.json)
+- **HEX-6P CAD:** [`cad/hex6p/hex6p_parametric.scad`](cad/hex6p/hex6p_parametric.scad) · [`cad/hex6p/ASSEMBLY.md`](cad/hex6p/ASSEMBLY.md) · [`cad/hex6p/PRINT_MANIFEST.json`](cad/hex6p/PRINT_MANIFEST.json)
+
+Regenerate and strictly verify all 14 STL meshes for zero degenerate triangles, zero boundary edges, zero non-manifold edges, and positive signed volume:
+
+```bash
+python3 cad/build_stls.py && python3 cad/verify_stls.py
+```
+
+---
+
+## Mandatory Bench Power & Wiring Safety Rules
+
+> **Servos MUST use an external 5V–6V 10A PSU with common ground (`GND`) to Arduino `GND`. NEVER power servos from the Arduino `5V` pin.**
 
 | From | To |
 |---|---|
-| USB-powered UNO R3/R4 A4 and A5 | PCA9685 SDA and SCL respectively |
-| Arduino 5V | PCA9685 VCC logic only |
-| Arduino GND | PCA9685 GND header |
-| External supply negative | Power terminal GND via a thick return wire |
-| External supply positive | DC-rated cutoff switch of at least 10 A, then servo V+ only |
-| 1000 µF 25 V capacitor | Across V+ and GND, striped negative lead to GND |
-| Channels 0–5 | Base, shoulder, elbow, wrist pitch, wrist roll, gripper |
+| USB-powered Arduino UNO R4 `A4` / `A5` | PCA9685 `SDA` / `SCL` |
+| Arduino `5V` | PCA9685 logic `VCC` **only** |
+| Arduino `GND` | PCA9685 `GND` header |
+| External 5V–6V 10A PSU `(−)` | PCA9685 screw terminal `GND` via `≥18 AWG` return lead |
+| External 5V–6V 10A PSU `(+)` | Inline **≥10 A DC E-stop switch**, then PCA9685 `V+` **only** |
+| `1000 µF 25 V` electrolytic capacitor | Across `V+` and `GND` (striped negative lead to `GND`) |
+| PCA9685 Channels `0–5` | AR-6S: Base, Shoulder, Elbow, Wrist Pitch, Wrist Roll, Gripper · HEX-6P: Legs `1–6` |
 
-Never bridge VCC and V+. Measure voltage and polarity before connecting any servo. Use at least 18 AWG supply leads. Verify connector and distribution current ratings. The driver’s V+ trace rating is unconfirmed (?). Use a suitably rated fused distribution strip for high-current branches, sharing signal ground. Keep motor current out of the Arduino jumper. Stalls can exceed 10 A. Cut power on buzzing, binding or heating. Clamp the base, support the arm and keep fingers clear.
+1. **Never bridge `VCC` and `V+`.** Keep motor return current off thin Arduino signal jumpers.
+2. **Measure PSU voltage and polarity with a multimeter first.** Never exceed `6.8 V` on standard hobby servos. If using a generic `5.5×2.5 mm` plug or suspect barrel jack (`~5 A` rating), cut the plug and clamp stripped `≥18 AWG` leads cleanly.
+3. **Upload sketches with motor `V+` OFF.** Test **one unlinked servo at a time**, centered at `90°` (`1500 µs`) before attaching horns, and narrow `minUs`/`maxUs` + soft limits so frames cannot bind.
+4. **Use the physical `≥10 A` E-stop switch** immediately on buzzing, binding, or heat — closing USB serial or sending `S` does not remove servo holding torque.
 
-1. Install **Adafruit PWM Servo Driver Library** in Arduino IDE. Select the actual board and port. Compile and upload with motor power off. Default PCA9685 address is `0x40`.
-2. Open Serial Monitor at **115200 baud, newline**. Wait for `READY`. Send `STATUS` for commanded positions. There is no encoder feedback. The first PWM pulse can move an unloaded servo immediately. Staggered startup and slew limiting cannot prevent stalls.
-3. Test one unlinked servo at a time, switching power off before rewiring. Calibrate pulse endpoints, directions and soft limits. The provisional 1000–2000 µs mapping can give only about 90° of MG90D travel. Center each servo at 90° before fitting its horn. Narrow limits until the frame cannot bind.
-4. With mechanical clearance verified, test small changes unloaded. The format is `J,90,90,90,90,90,45` followed by LF. `HOME` or `H` requests all 90°. `STATUS` or `?` returns a P line. `S` holds the commanded position. Use the physical cutoff to remove power. Disconnecting USB or closing Python is insufficient.
+---
 
-### What the arm model assumes
+## Dual Firmware & C++17 Verification
 
-The two-link solver subtracts a 100 mm hand at the selected absolute pitch and solves the remaining triangle with 130 and 120 mm links. X is radial distance in the yaw plane. Z is measured above the shoulder axis. Positive yaw points right. The illustrative servo mapping is base 90° + yaw, shoulder 30° + elevation, elbow 20° + bend, wrist 90° + pitch − forearm elevation, roll 90°, then grip. Verify all offsets and signs in the simulator, bridge and physical assembly. Check every intermediate pose for collisions.
+- **AR-6S Firmware:** [`firmware/arm_controller/arm_controller.ino`](firmware/arm_controller/arm_controller.ino) — 115200 baud LF protocol (`J,j0..j5`, `HOME`/`H`, `STATUS`/`?`, `S`) with slew rate limiting, soft limits, and Low/Medium calibration presets.
+- **HEX-6P Firmware:** [`firmware/stewart_controller/stewart_controller.ino`](firmware/stewart_controller/stewart_controller.ino) — closed-form rotary Stewart IK (`P,dx,dy,dz,roll,pitch,yaw` → `ERR,reach` guard or slew-limited servo move, plus `J,...` calibration, `HOME`, `STATUS`, `S`).
+- **Host Unit Tests:** [`tests/test_firmware.cpp`](tests/test_firmware.cpp) — verifies serial parser error handling, Stewart IK reachability bounds, joint clamping, and slew stepping under C++17 `-Wall -Wextra -Werror`:
 
-Gravity torque uses horizontal moment arms, estimated link masses and MG90S data as a proxy for MG90D (?). Compare static loads to 24.5 and 18 kg·cm stall torque at 5 V. A green result cannot establish continuous torque, dynamic stability or safe wiring. Weigh the finished parts and repeat the calculation.
-
-## Laptop vision for $0 with existing equipment
-
-From the project root, run the hardware-free test with Python 3. It requires no packages and prints four example J commands to standard output.
-
-```sh
-python3 vision/laptop_vision_bridge.py --sim
+```bash
+g++ -std=c++17 -Wall -Wextra -Werror tests/test_firmware.cpp -o /tmp/test_firmware && /tmp/test_firmware
 ```
 
-For the webcam, install dependencies in a virtual environment. Start in pixel preview mode with a green block. Press Q to exit. Tune HSV thresholds in the script for your lighting.
+---
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install opencv-python pyserial
-python3 vision/laptop_vision_bridge.py --pixels
+## Dual Zero-Pi Laptop Vision Bridges (`$0` Day-1)
+
+Hardware-free simulation tests run with Python 3 stdlib only:
+
+```bash
+# AR-6S desk pick-and-place simulation (CAD-matched 88 mm shoulder axis)
+python3 vision/laptop_vision_bridge.py --sim --shoulder-mm 88
+
+# HEX-6P overhead ping-pong ball PD leveling simulation
+python3 vision/stewart_ball_bridge.py --sim
 ```
 
-1. Mount the webcam above the desk. [Print ArUco 4×4 (50) markers](https://chev.me/arucogen/) numbered 0–3, with a 30 mm black square and at least 5 mm white margin.
-2. Tape them flat in ID order from bottom left to bottom right, top right, top left. Measure **centers** from the base rotation axis with +X right and +Y forward. Replace the example `WORLD_CORNERS_MM` in [the bridge](vision/laptop_vision_bridge.py). Measure the height of the shoulder axis above the desk.
-3. Run `python3 vision/laptop_vision_bridge.py` without a port. The four markers must all be visible in each frame for calibrated output. The overlay should agree with a known point such as (0, 160) mm within ±2–3 mm. Preview assumes zero shoulder height unless you pass `--shoulder-mm` with your measurement. Use a flat test target to minimize parallax. Optional object detection uses `python3 -m pip install ultralytics` and `--yolo` with a first-run weights download.
-4. Verify hover commands, pulse calibration, offsets and clearance with the motor supply off. Close Serial Monitor before using a port. Add `--shoulder-mm` with the measured value and `--port` with your actual device to the camera command. Opening serial may reset the board and home the servos. With the arm supported and only after bench checks, tap Space once to send a valid hover pose. The tool height target is 40 mm above the desk at −60° pitch. Wait for motion to finish. An OK acknowledges receipt only. No automatic grasp is attempted.
+For live webcam tracking (`opencv-python`, `pyserial`, optional `ultralytics`), see [`vision/laptop_vision_bridge.py`](vision/laptop_vision_bridge.py) and [`vision/stewart_ball_bridge.py`](vision/stewart_ball_bridge.py):
+- Print [4×4 (50) ArUco markers](https://chev.me/arucogen/) IDs `0–3` at `30 mm` (`≥5 mm` white margin), verify homography accuracy (`±2–3 mm`) before enabling `--port`, and use `Space` to send a single verified pose.
+- For untethered Path 2 vision, step up to **DFRobot HuskyLens** or **Seeed Studio XIAO ESP32S3 Sense** (`3.3 V` I2C/UART level-safe). See [`docs/research/02-vision-without-pi.md`](docs/research/02-vision-without-pi.md).
 
-## Share milestones with JC and Kasper
+---
 
-Confirm Taedyn’s exact GitHub username first. On his personal account, add and verify `@oregonstate.edu`, then [apply for the GitHub Student Developer Pack](https://github.com/settings/education/benefits) with enrollment evidence. [Pack details](https://education.github.com/pack) can change. Plan for Taedyn to own the repository and merge his milestone PRs. JC can have Write access if invited. A public progress page would let Kasper follow along without repository access.
+## Offline Data Sync, Team Edit Mode & Access Runbook
 
-For each milestone, use a branch and edit the root `progress.json`. Update `updated`, `activeStep`, the relevant phase’s `status` (todo, doing, done), `percent` (0–100), and `note`. Add a dated `log` entry with observed results or Kasper’s actual test notes. Change `parts` only when confirmed. Validate with `python3 -m json.tool progress.json` and include the change with code or CAD in a pull request.
+- **Offline Bundle Sync:** Whenever [`progress.json`](progress.json), [`data/builds.json`](data/builds.json), or `cad/*/PRINT_MANIFEST.json` change, keep `data/builds.json` CAD stats and [`assets/fallback-data.js`](assets/fallback-data.js) synchronized:
 
-When served over HTTP the site reads the adjacent JSON on load. Direct file opening uses the embedded snapshot. To refresh that copy, replace the object after `const snapshot=` in index.html with the updated JSON, retaining the trailing semicolon. For future Pages hosting publish the site root with its adjacent JSON. The CNAME file alone does not configure DNS or deploy the site.
+```bash
+python3 scripts/sync_data.py
+python3 scripts/sync_data.py --check
+node --check assets/app.js assets/viewer3d.js assets/editor.js assets/fallback-data.js
+```
 
-Proposed private Drive layout under **Hexapod.info**:
+- **Team Edit Mode (`assets/editor.js`):** Open **✎ Team Edit Mode** in [`index.html`](index.html) (or navigate to `#edit`) to update `selectedBuild`, `selectedTier`, `activeStep`, milestone progress, dated author-tagged build logs (`Taedyn`, `JC`, `Kasper`), parts status, and `accessChecklist`, then export JSON, edit on GitHub.com / `github.dev`, or open a Pull Request via fine-grained PAT.
+- **Workflow & Access Docs:** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the staged admin runbook [`docs/access-and-editing.md`](docs/access-and-editing.md). Do **not** commit a `CNAME` file until `hexapod.info` DNS records are live and verified.
 
-- `01-CAD-STLs` for source CAD, print versions and license notes
-- `02-BOM-Receipts` for orders and receipts, kept off the public site
-- `03-Wiring-Code` for wiring diagrams and firmware references
-- `04-Build-Photos-Videos` for demos and Kasper’s test notes
+### Proposed Private Google Drive Layout (`Hexapod.info`)
 
-Research checked December 16, 2026. See [electronics and power](docs/research/01-bom-arduino-electronics.md), [vision and calibration](docs/research/02-vision-without-pi.md), and [CAD and student workflow](docs/research/03-cad-repos-student-workflow.md). The bridge solves IK on the laptop to match the firmware’s J protocol. The research’s alternative coordinate packet is incompatible with this sketch.
+- `01-CAD-STLs` — source CAD exports, print versions, and license notes
+- `02-BOM-Receipts` — parts orders, carts, and invoices (keep out of Git)
+- `03-Wiring-Code` — bench wiring photos, multimeter logs, and firmware notes
+- `04-Build-Photos-Videos` — demo clips, ruler checks, and Kasper’s test notes

@@ -1,0 +1,177 @@
+{
+  "build": "ar6s",
+  "name": "AR-6S Serial Robot Arm",
+  "scadFile": "cad/ar6s/ar6s_parametric.scad",
+  "assemblyGuide": "cad/ar6s/ASSEMBLY.md",
+  "bedMinMm": [
+    220,
+    220
+  ],
+  "slicer": {
+    "layerMm": 0.2,
+    "walls": 4,
+    "infillPct": 25,
+    "material": "PLA+ or PETG"
+  },
+  "totals": {
+    "uniqueFiles": 8,
+    "totalPrintedParts": 8,
+    "totalMassG": 289.3,
+    "totalVolumeCm3": 441.65,
+    "totalPrintMinutes": 584
+  },
+  "parts": [
+    {
+      "id": "01_base_pedestal",
+      "name": "Base Pedestal",
+      "file": "cad/ar6s/01_base_pedestal.stl",
+      "printQty": 1,
+      "triangles": 1276,
+      "bboxMm": [
+        120.0,
+        120.0,
+        22.0
+      ],
+      "volumeCm3": 137.47,
+      "massEachG": 72.3,
+      "massTotalG": 72.3,
+      "printMinutesEach": 134,
+      "printMinutesTotal": 134,
+      "manifold": true,
+      "notes": "\u00d8120 mm base, 12 mm flange + \u00d844 mm 608ZZ collar (22 mm H), \u00d822.2 mm bore, 4x M4 clamp, 4x M3 lazy-Susan, wire slot."
+    },
+    {
+      "id": "02_turret_shoulder_yoke",
+      "name": "Turret Shoulder Yoke",
+      "file": "cad/ar6s/02_turret_shoulder_yoke.stl",
+      "printQty": 1,
+      "triangles": 1424,
+      "bboxMm": [
+        76.0,
+        76.0,
+        86.0
+      ],
+      "volumeCm3": 76.06,
+      "massEachG": 47.8,
+      "massTotalG": 47.8,
+      "printMinutesEach": 117,
+      "printMinutesTotal": 117,
+      "manifold": true,
+      "notes": "Shoulder axis at Z = 88 mm above desk (22+8+58 mm). 40.5x20.5 mm DS3225 pocket + \u00d822.2 mm 608ZZ idler bore."
+    },
+    {
+      "id": "03_upper_arm_130mm",
+      "name": "Upper Arm Link (130 mm)",
+      "file": "cad/ar6s/03_upper_arm_130mm.stl",
+      "printQty": 1,
+      "triangles": 1368,
+      "bboxMm": [
+        162.0,
+        34.0,
+        16.0
+      ],
+      "volumeCm3": 57.08,
+      "massEachG": 36.2,
+      "massTotalG": 36.2,
+      "printMinutesEach": 69,
+      "printMinutesTotal": 69,
+      "manifold": true,
+      "notes": "130.0 mm C-to-C (162x34x16 mm), 3 truss cutouts, \u00d86.2 mm bores + 4x M2.5 horn bolt patterns & 25T seats."
+    },
+    {
+      "id": "04_forearm_120mm",
+      "name": "Forearm Link (120 mm)",
+      "file": "cad/ar6s/04_forearm_120mm.stl",
+      "printQty": 1,
+      "triangles": 1032,
+      "bboxMm": [
+        150.0,
+        30.0,
+        14.0
+      ],
+      "volumeCm3": 35.52,
+      "massEachG": 25.9,
+      "massTotalG": 25.9,
+      "printMinutesEach": 51,
+      "printMinutesTotal": 51,
+      "manifold": true,
+      "notes": "120.0 mm C-to-C (150x30x14 mm), 2 truss cutouts, elbow 25T horn mount + 40.5x20.5 mm MG996R wrist pocket."
+    },
+    {
+      "id": "05_wrist_clevis",
+      "name": "Wrist Pitch/Roll Clevis",
+      "file": "cad/ar6s/05_wrist_clevis.stl",
+      "printQty": 1,
+      "triangles": 640,
+      "bboxMm": [
+        48.0,
+        32.0,
+        24.0
+      ],
+      "volumeCm3": 12.57,
+      "massEachG": 11.0,
+      "massTotalG": 11.0,
+      "printMinutesEach": 29,
+      "printMinutesTotal": 29,
+      "manifold": true,
+      "notes": "48x32x24 mm U-clevis with 23.0x12.5 mm MG90D roll pocket, 2x M2.5 horn mount holes, and \u00d83.2 mm M3 wrist pivot bores."
+    },
+    {
+      "id": "06_gripper_body",
+      "name": "Parallel Gripper Body",
+      "file": "cad/ar6s/06_gripper_body.stl",
+      "printQty": 1,
+      "triangles": 872,
+      "bboxMm": [
+        64.0,
+        42.0,
+        16.0
+      ],
+      "volumeCm3": 37.04,
+      "massEachG": 21.7,
+      "massTotalG": 21.7,
+      "printMinutesEach": 44,
+      "printMinutesTotal": 44,
+      "manifold": true,
+      "notes": "64x42x16 mm housing, central 23.0x12.5 mm MG90D bay, 4x \u00d83.2 mm parallel linkage pivots (9 mm spacing), wrist flange holes."
+    },
+    {
+      "id": "07_gripper_jaw_pair",
+      "name": "Gripper Jaw Pair (Left + Right)",
+      "file": "cad/ar6s/07_gripper_jaw_pair.stl",
+      "printQty": 1,
+      "triangles": 488,
+      "bboxMm": [
+        68.0,
+        48.0,
+        10.0
+      ],
+      "volumeCm3": 20.52,
+      "massEachG": 14.1,
+      "massTotalG": 14.1,
+      "printMinutesEach": 28,
+      "printMinutesTotal": 28,
+      "manifold": true,
+      "notes": "Left + right 68x18x10 mm stepped serrated jaws separated by 12 mm on bed; \u00d83.2 mm parallel-bar linkage holes."
+    },
+    {
+      "id": "08_electronics_tray",
+      "name": "Bench Electronics Tray",
+      "file": "cad/ar6s/08_electronics_tray.stl",
+      "printQty": 1,
+      "triangles": 796,
+      "bboxMm": [
+        136.0,
+        96.0,
+        18.0
+      ],
+      "volumeCm3": 65.39,
+      "massEachG": 60.3,
+      "massTotalG": 60.3,
+      "printMinutesEach": 112,
+      "printMinutesTotal": 112,
+      "manifold": true,
+      "notes": "136x96x18 mm tray, UNO R4 & PCA9685 (55.9x19.1 mm) mounting patterns, \u00d812.2 mm front 10A E-stop switch hole."
+    }
+  ]
+}

@@ -1,334 +1,384 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HEXAPOD.INFO · Robotics Lab</title>
-<meta name="description" content="Taedyn’s open robotics lab. Compare a serial arm, a Stewart platform and a tripod walker, test their motion and follow the build.">
-<link rel="icon" href="data:,">
-<style>
-:root{color-scheme:dark;--bg:#0b0f14;--card:#121923;--edge:#29374a;--line:#1e293b;--foreground:#eef5ff;--muted:#a1b0c3;--warning:#ffb44c;--info:#52dbfa;--success:#5de6ac;--bad:#ff897b;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
-*{box-sizing:border-box}html{scroll-padding-top:84px}body{margin:0;background:var(--bg);color:var(--foreground);font:15px/1.6 system-ui,sans-serif}a{color:var(--info);text-decoration:none}a:hover{text-decoration:underline}button,input{font:inherit;accent-color:var(--tone,var(--info))}button{color:inherit;background:none;border:1px solid var(--edge);border-radius:6px;padding:9px 15px;cursor:pointer;font-size:14px;font-weight:600}button:hover{background:#ffffff0b;border-color:var(--tone,var(--info))}:focus-visible{outline:3px solid var(--info);outline-offset:3px}button:disabled{opacity:.5;cursor:default}
-.wrap{width:min(1180px,92%);margin:auto}header{position:sticky;top:0;z-index:5;background:#0b0f14f7;border-bottom:1px solid var(--edge)}
-header .wrap,.brand,nav,.row,.actions{display:flex;align-items:center;gap:16px}.row,header .wrap{justify-content:space-between}.brand{white-space:nowrap;gap:9px;color:inherit;font-weight:800;letter-spacing:.03em}.brand span{color:var(--muted);font:12px var(--mono)}.brand:hover{text-decoration:none}nav{gap:22px;overflow:auto;scrollbar-width:thin}nav a{white-space:nowrap;color:#bac8d9;font-size:13px;font-weight:500;padding:21px 0}nav a:hover{color:var(--info);text-decoration:none}
-section{padding:46px 0;border-bottom:1px solid var(--line)}#models{padding-top:54px}
-h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15;letter-spacing:-.035em}h1{font-size:clamp(38px,5.1vw,68px);margin:9px 0 13px;letter-spacing:-.055em}h1 span,.eyebrow{color:var(--info)}h2{font-size:clamp(26px,3vw,35px);margin:8px 0}h3{font-size:20px}p{color:var(--muted)}small,.mono,code,.eyebrow,output,th,summary{font:12px/1.55 var(--mono)}.eyebrow,th{font-weight:600;text-transform:uppercase;letter-spacing:.12em}.eyebrow:before{content:"";display:inline-block;width:20px;height:2px;background:currentColor;vertical-align:middle;margin-right:10px}.phase{border-left:1px solid var(--edge);padding:6px 0 6px 22px;display:grid;gap:3px}.phase small{color:var(--success)}.phase a{font-weight:600;color:inherit}
-.cards,.three,.two,.phases{display:grid;gap:18px;margin-top:24px}.cards,.three{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.phases{grid-template-columns:repeat(4,minmax(0,1fr))}.panel,.model,.repo,.phasecard{background:var(--card);border:1px solid var(--edge);border-radius:12px;min-width:0}.panel,.repo,.phasecard{padding:22px}.model{overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s;cursor:pointer}.model:hover,.model.selected{border-color:var(--tone)}.model.selected{box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 25%,transparent)}
-.art{color:var(--tone);--ink:var(--card,#121923);--face:color-mix(in srgb,currentColor 22%,var(--ink));--rim:color-mix(in srgb,currentColor 45%,var(--foreground,#eaf2fa));background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);background-size:20px 20px;background-position:center;--grid:color-mix(in srgb,currentColor 8%,transparent);position:relative;display:grid;place-items:center}.art svg{display:block;width:100%;max-height:216px}.m0{--tone:var(--warning,#ffb44c)}.m1{--tone:var(--info,#51d8ef)}.m2{--tone:var(--success,#60dfaa)}
-.model .art{background-color:#0e1620;border-bottom:1px solid var(--edge);padding:28px 12px 0}.art .row{position:absolute;top:13px;left:16px;right:16px;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;font-weight:bold}.art .row span:first-child{color:var(--muted)}.copy{display:flex;flex-direction:column;gap:12px;flex:auto;padding:21px}.copy h3{font:700 24px var(--mono);letter-spacing:-.04em}.copy .sub{font-size:15px;font-weight:600}.copy p,.repo p,.phasecard p,.small{font-size:14px}.copy p{flex:auto}.metric{border-top:1px solid var(--edge);padding-top:12px;font:13px/1.7 var(--mono)}.metric span{color:var(--muted)}.metric b{color:var(--tone);display:block}.model button{color:var(--tone);border-color:color-mix(in srgb,var(--tone) 42%,transparent);display:flex;justify-content:space-between}.selected button,.model button:hover{background:var(--tone);color:var(--bg)}
-.actions{gap:7px;flex-wrap:wrap}.actions button[aria-pressed=true]{background:var(--tone,var(--info));color:var(--bg);border-color:transparent}.console{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(275px,1fr);padding:0;margin-top:22px;overflow:hidden}.scope{background:#0d151f;min-width:0;display:flex;flex-direction:column;justify-content:space-between}.scope .row{padding:16px 20px;font:12px var(--mono);color:var(--tone);flex-wrap:wrap}canvas{width:100%;display:block;aspect-ratio:660/370}.controls{border-left:1px solid var(--edge);padding:20px}.controls label{display:block;font-size:14px}.controls input[type=range]{width:100%;margin:10px 0 15px;cursor:pointer}.controls output{color:var(--tone);font-size:14px}.controls button{margin-top:8px}.report{padding:14px 20px;background:#0b1119;min-height:84px;font:13px/1.8 var(--mono)}.report strong{color:var(--success)}.report .warning{color:var(--bad)}.report .actions{margin-top:7px}.report button{padding:4px 10px;font-size:12px}.report code{font-size:14px;color:var(--tone)}meter,progress{display:block;width:100%;height:10px;margin:12px 0}#limits{margin-top:14px}.safety{padding:18px 20px;border:1px solid #825f30;border-left:4px solid var(--warning);background:#211b14;color:#f6dbae;border-radius:7px;margin:19px 0}.safety a{color:var(--warning)}
-.flow{display:flex;align-items:stretch;gap:10px;margin:24px 0 0}.flow button{flex:1;padding:18px 10px;color:var(--muted);background:var(--card)}.flow button[aria-pressed=true]{color:var(--info);border-color:currentColor}.flow span{align-self:center;color:var(--info)}.flow small{display:block;margin-top:4px}#explain{padding:14px 0;color:var(--foreground);min-height:74px}
-.panel h3,.repo h3,.phasecard h3{margin-bottom:10px}.panel p+p,.phasecard h3{margin-top:10px}.check{display:flex;gap:10px;align-items:baseline;margin:10px 0;color:#becbd8}.repo{display:block;color:inherit}.repo small,.phasecard small{display:block;color:var(--info);margin-bottom:10px}.repo:hover{border-color:var(--info);text-decoration:none}.repo h3:after{content:" ↗";color:var(--info)}details{margin-top:18px}summary{cursor:pointer;color:var(--warning);font-size:14px}details p{padding:12px 0}
-.tablebox{overflow:auto;margin:16px 0;border:1px solid var(--edge);border-radius:9px}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:13px 15px}th{background:var(--card);color:var(--muted)}td:nth-child(3),td:last-child{font:13px var(--mono);white-space:nowrap}td:nth-child(2){color:var(--muted)}.phasecard.doing{border-color:var(--success)}.doing small,#source{color:var(--success)}#active{margin-top:12px;color:var(--foreground)}#parts{margin-top:18px}#parts .row{padding:7px 0;border-top:1px solid var(--edge);font-size:13px}#parts span{color:var(--muted)}footer{padding:24px 0 44px;color:var(--muted)}.space{margin-top:18px}
-@media(max-width:1040px){header .wrap{flex-direction:column;align-items:start;gap:0;padding-top:10px}nav{width:100%;justify-content:space-between}nav a{padding:10px 0}html{scroll-padding-top:100px}.copy,.phasecard{padding:15px}.cards,.three,.phases{gap:12px}.phase{display:none}.model .row{gap:6px}.copy .row{flex-wrap:wrap}.copy .sub{font-size:14px}.phases{grid-template-columns:1fr 1fr}}
-@media(max-width:780px){.cards,.three,.two,.console{grid-template-columns:1fr}.cards{gap:18px}.copy{padding:20px}.controls{border:0;border-top:1px solid var(--edge)}.heading{align-items:start;flex-direction:column}.flow{display:grid;grid-template-columns:1fr 1fr}.flow span{display:none}.flow button:last-child{grid-column:1/-1}section,#models{padding:32px 0}.model .art{padding-top:32px}.panel:not(.console){padding:17px}.actions button{padding:8px 10px;font-size:13px}.report{padding:12px}.report code{font-size:12px}td,th{padding:10px}.phasecard h3{font-size:17px}.phasecard p{font-size:13px}.art svg{max-height:200px}.copy p{flex:0}.wrap{width:92%}.small{font-size:13px}}
-@media(max-width:420px){.phases{grid-template-columns:1fr}.brand{font-size:14px}.brand span{font-size:11px}.model .copy .row{justify-content:start;gap:12px}.scope .row{font-size:11px;padding:12px}.report .actions{gap:5px}}
-</style></head><body>
-<header><div class="wrap"><a class="brand" href="#models"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="#52dbfa" stroke-width="2.4" aria-hidden="true"><path d="M18 2 32 10V26L18 34 4 26V10Z M4 10 18 18 32 10M18 18V34"/><circle cx="18" cy="18" r="4" fill="#0b0f14"/></svg> HEXAPOD.INFO <span>· ROBOTICS LAB</span></a>
-<nav><a href="#models">Models</a><a href="#sim">Kinematics Sim</a><a href="#vision">Zero-Pi Vision</a><a href="#cad">CAD & Repos</a><a href="#bom">Verified BOM</a><a href="#progress">Build Progress</a></nav></div></header>
-<main class="wrap"><section id="models">
-<div class="row"><div><div class="eyebrow">Open robotics &amp; arm lab</div><h1>Choose your build<span>.</span></h1>
-<p>Taedyn’s OSU workbench · Compare three designs and test the motion before printing.</p></div>
-<div class="phase"><small id="phaseTag">PHASE 00 / 03</small><a href="#progress">Build log ↘</a></div></div>
-<div class="cards"><article class="model m0">
-<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 212" role="img" aria-label="Serial robot arm" stroke-linejoin="round" stroke-linecap="round"><g fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="3 5"><ellipse cx="180" cy="164" rx="150" ry="32"/><path d="M16 164H344 M180 12V202"/></g><polygon points="168.7,170.5 151.4,178.3 151.4,186.3 168.7,178.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="151.4,178.3 121.3,182.8 121.3,190.8 151.4,186.3" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="121.3,182.8 86.7,182.8 86.7,190.8 121.3,190.8" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="86.7,182.8 56.6,178.3 56.6,186.3 86.7,190.8" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="56.6,178.3 39.3,170.5 39.3,178.5 56.6,186.3" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="39.3,170.5 39.3,161.5 39.3,169.5 39.3,178.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="39.3,161.5 56.6,153.7 56.6,161.7 39.3,169.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="56.6,153.7 86.7,149.2 86.7,157.2 56.6,161.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="86.7,149.2 121.3,149.2 121.3,157.2 86.7,157.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="121.3,149.2 151.4,153.7 151.4,161.7 121.3,157.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="151.4,153.7 168.7,161.5 168.7,169.5 151.4,161.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="168.7,161.5 168.7,170.5 168.7,178.5 168.7,169.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="168.7,170.5 151.4,178.3 121.3,182.8 86.7,182.8 56.6,178.3 39.3,170.5 39.3,161.5 56.6,153.7 86.7,149.2 121.3,149.2 151.4,153.7 168.7,161.5" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><circle cx="160" cy="169.9" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="133" cy="179.1" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="89" cy="180.6" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="53.8" cy="173.5" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="48" cy="162.1" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="75" cy="152.9" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="119" cy="151.4" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="154.2" cy="158.5" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><polygon points="141.7,153.9 131.6,159 131.6,172 141.7,166.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="131.6,159 114.1,161.9 114.1,174.9 131.6,172" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="114.1,161.9 93.9,161.9 93.9,174.9 114.1,174.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="93.9,161.9 76.4,159 76.4,172 93.9,174.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="76.4,159 66.3,153.9 66.3,166.9 76.4,172" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="66.3,153.9 66.3,148.1 66.3,161.1 66.3,166.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="66.3,148.1 76.4,143 76.4,156 66.3,161.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="76.4,143 93.9,140.1 93.9,153.1 76.4,156" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="93.9,140.1 114.1,140.1 114.1,153.1 93.9,153.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="114.1,140.1 131.6,143 131.6,156 114.1,153.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="131.6,143 141.7,148.1 141.7,161.1 131.6,156" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="141.7,148.1 141.7,153.9 141.7,166.9 141.7,161.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="141.7,153.9 131.6,159 114.1,161.9 93.9,161.9 76.4,159 66.3,153.9 66.3,148.1 76.4,143 93.9,140.1 114.1,140.1 131.6,143 141.7,148.1" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><polygon points="79,153 79,126 102,119 125,132 125,155" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M82 133 Q68 112 111 69 T167 30 Q176 13 230 59 L244 87" fill="none" stroke="var(--rim)" stroke-width="3"/><path d="M92,137 L140,42" stroke="var(--rim)" stroke-width="21" fill="none"/><path d="M92,137 L140,42" stroke="var(--ink)" stroke-width="18" fill="none"/><path d="M92,137 L140,42" stroke="var(--face)" stroke-width="12.6" fill="none"/><path d="M92,137 L140,42" stroke="currentColor" stroke-width="1" fill="none"/><path d="M143,42 L229,87" stroke="var(--rim)" stroke-width="20" fill="none"/><path d="M143,42 L229,87" stroke="var(--ink)" stroke-width="17" fill="none"/><path d="M143,42 L229,87" stroke="var(--face)" stroke-width="11.899999999999999" fill="none"/><path d="M143,42 L229,87" stroke="currentColor" stroke-width="1" fill="none"/><path d="M104,137 L152,42" stroke="var(--rim)" stroke-width="29" fill="none"/><path d="M104,137 L152,42" stroke="var(--ink)" stroke-width="26" fill="none"/><path d="M104,137 L152,42" stroke="var(--face)" stroke-width="18.2" fill="none"/><path d="M104,137 L152,42" stroke="currentColor" stroke-width="1" fill="none"/><path d="M152,42 L238,87" stroke="var(--rim)" stroke-width="24" fill="none"/><path d="M152,42 L238,87" stroke="var(--ink)" stroke-width="21" fill="none"/><path d="M152,42 L238,87" stroke="var(--face)" stroke-width="14.7" fill="none"/><path d="M152,42 L238,87" stroke="currentColor" stroke-width="1" fill="none"/><path d="M264,110 L238,87" stroke="var(--rim)" stroke-width="19" fill="none"/><path d="M264,110 L238,87" stroke="var(--ink)" stroke-width="16" fill="none"/><path d="M264,110 L238,87" stroke="var(--face)" stroke-width="11.2" fill="none"/><path d="M264,110 L238,87" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="106" cy="140" r="18" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="104" cy="137" r="18" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="104" cy="137" r="11.16" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="104" cy="137" r="4.32" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="154" cy="45" r="16" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="152" cy="42" r="16" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="152" cy="42" r="9.92" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="152" cy="42" r="3.84" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="240" cy="90" r="13" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="238" cy="87" r="13" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="238" cy="87" r="8.06" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="238" cy="87" r="3.12" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="266" cy="113" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="264" cy="110" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="264" cy="110" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="264" cy="110" r="2.16" fill="currentColor" stroke="none" stroke-width="1.4"/><polygon points="257,116 260,121 271,146 292,150 289,145 278,141 268,115" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><polygon points="269,108 277,102 305,117 305,137 300,134 298,122" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M119,94 L128,99" stroke="var(--rim)" stroke-width="2" fill="none"/><path d="M124,84 L133,89" stroke="var(--rim)" stroke-width="2" fill="none"/><path d="M129,74 L138,79" stroke="var(--rim)" stroke-width="2" fill="none"/><path d="M134,64 L143,69" stroke="var(--rim)" stroke-width="2" fill="none"/><circle cx="178" cy="56" r="3" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="191" cy="62.7" r="3" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="204" cy="69.4" r="3" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/></svg><div class="row"><span>FIG. 01</span><span>★ Recommended</span></div></div>
-<div class="copy"><div class="row"><h3>AR-6S</h3><span class="sub">Serial robotic arm</span></div><p>Pick up a block with an Arduino, PCA9685 and six servos. DS3225 shoulder, DS3218 base and elbow, MG996R and MG90D at the wrist.</p>
-<div class="metric">6 servos · 5 axes + grip<br><span>350 mm · 100 g · 2.4× at 5 V</span><b>$146–$184 (?) · ~$164 (?) cart</b></div>
-<button aria-label="Simulate AR-6S">Open simulator <span>↘</span></button></div></article><article class="model m1">
-<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 212" role="img" aria-label="Rotary Stewart platform" stroke-linejoin="round" stroke-linecap="round"><g fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="3 5"><ellipse cx="180" cy="164" rx="150" ry="32"/><path d="M16 164H344 M180 12V202"/></g><polygon points="304,149 242,185.5 242,195.5 304,159" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="242,185.5 118,185.5 118,195.5 242,195.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="118,185.5 56,149 56,159 118,195.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="56,149 118,112.5 118,122.5 56,159" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="118,112.5 242,112.5 242,122.5 118,122.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="242,112.5 304,149 304,159 242,122.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="304,149 242,185.5 118,185.5 56,149 118,112.5 242,112.5" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><circle cx="289" cy="149" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="234.5" cy="181.1" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="125.5" cy="181.1" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="71" cy="149" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="125.5" cy="116.9" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="234.5" cy="116.9" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><polygon points="228,149 204,163.1 156,163.1 132,149 156,134.9 204,134.9" fill="var(--ink)" stroke="currentColor" stroke-width="1.3"/><path d="M180,23 L180,166" stroke="var(--rim)" stroke-width="1" fill="none"/><polygon points="91.2,149 70,149 70,162 91.2,162" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="70,149 70,136.6 70,149.6 70,162" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="70,136.6 91.2,136.6 91.2,149.6 70,149.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="91.2,136.6 91.2,149 91.2,162 91.2,149.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="91.2,149 70,149 70,136.6 91.2,136.6" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M80.6,150.8 L65.6,127.8" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M80.6,150.8 L65.6,127.8" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M80.6,150.8 L65.6,127.8" stroke="var(--face)" stroke-width="4.199999999999999" fill="none"/><path d="M80.6,150.8 L65.6,127.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M65.6,127.8 L99.3,51.6" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M65.6,127.8 L99.3,51.6" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M65.6,127.8 L99.3,51.6" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M65.6,127.8 L99.3,51.6" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="82.6" cy="153.8" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="80.6" cy="150.8" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="80.6" cy="150.8" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="80.6" cy="150.8" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="67.6" cy="130.8" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="65.6" cy="127.8" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="65.6" cy="127.8" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="65.6" cy="127.8" r="0.96" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="101.3" cy="54.6" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="99.3" cy="51.6" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="99.3" cy="51.6" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="99.3" cy="51.6" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><polygon points="160.8,108 139.6,108 139.6,121 160.8,121" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="139.6,108 139.6,95.7 139.6,108.7 139.6,121" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="139.6,95.7 160.8,95.7 160.8,108.7 139.6,108.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="160.8,95.7 160.8,108 160.8,121 160.8,108.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="160.8,108 139.6,108 139.6,95.7 160.8,95.7" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M150.2,109.8 L165.2,86.8" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M150.2,109.8 L165.2,86.8" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M150.2,109.8 L165.2,86.8" stroke="var(--face)" stroke-width="4.199999999999999" fill="none"/><path d="M150.2,109.8 L165.2,86.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M165.2,86.8 L119.6,40.3" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M165.2,86.8 L119.6,40.3" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M165.2,86.8 L119.6,40.3" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M165.2,86.8 L119.6,40.3" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="152.2" cy="112.8" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="150.2" cy="109.8" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="150.2" cy="109.8" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="150.2" cy="109.8" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="167.2" cy="89.8" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="165.2" cy="86.8" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="165.2" cy="86.8" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="165.2" cy="86.8" r="0.96" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="121.6" cy="43.3" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="119.6" cy="40.3" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="119.6" cy="40.3" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="119.6" cy="40.3" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><polygon points="220.4,108 199.2,108 199.2,121 220.4,121" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="199.2,108 199.2,95.7 199.2,108.7 199.2,121" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="199.2,95.7 220.4,95.7 220.4,108.7 199.2,108.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="220.4,95.7 220.4,108 220.4,121 220.4,108.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="220.4,108 199.2,108 199.2,95.7 220.4,95.7" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M209.8,109.8 L194.8,86.8" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M209.8,109.8 L194.8,86.8" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M209.8,109.8 L194.8,86.8" stroke="var(--face)" stroke-width="4.199999999999999" fill="none"/><path d="M209.8,109.8 L194.8,86.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M194.8,86.8 L240.4,40.3" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M194.8,86.8 L240.4,40.3" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M194.8,86.8 L240.4,40.3" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M194.8,86.8 L240.4,40.3" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="211.8" cy="112.8" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="209.8" cy="109.8" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="209.8" cy="109.8" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="209.8" cy="109.8" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="196.8" cy="89.8" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="194.8" cy="86.8" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="194.8" cy="86.8" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="194.8" cy="86.8" r="0.96" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="242.4" cy="43.3" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="240.4" cy="40.3" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="240.4" cy="40.3" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="240.4" cy="40.3" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><polygon points="290,149 268.8,149 268.8,162 290,162" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="268.8,149 268.8,136.6 268.8,149.6 268.8,162" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="268.8,136.6 290,136.6 290,149.6 268.8,149.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="290,136.6 290,149 290,162 290,149.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="290,149 268.8,149 268.8,136.6 290,136.6" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M279.4,150.8 L294.4,127.8" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M279.4,150.8 L294.4,127.8" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M279.4,150.8 L294.4,127.8" stroke="var(--face)" stroke-width="4.199999999999999" fill="none"/><path d="M279.4,150.8 L294.4,127.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M294.4,127.8 L260.7,51.6" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M294.4,127.8 L260.7,51.6" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M294.4,127.8 L260.7,51.6" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M294.4,127.8 L260.7,51.6" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="281.4" cy="153.8" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="279.4" cy="150.8" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="279.4" cy="150.8" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="279.4" cy="150.8" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="296.4" cy="130.8" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="294.4" cy="127.8" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="294.4" cy="127.8" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="294.4" cy="127.8" r="0.96" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="262.7" cy="54.6" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="260.7" cy="51.6" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="260.7" cy="51.6" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="260.7" cy="51.6" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><polygon points="260.2,166.5 239,166.5 239,179.5 260.2,179.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="239,166.5 239,154.2 239,167.2 239,179.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="239,154.2 260.2,154.2 260.2,167.2 239,167.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="260.2,154.2 260.2,166.5 260.2,179.5 260.2,167.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="260.2,166.5 239,166.5 239,154.2 260.2,154.2" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M249.6,168.4 L234.6,145.4" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M249.6,168.4 L234.6,145.4" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M249.6,168.4 L234.6,145.4" stroke="var(--face)" stroke-width="4.199999999999999" fill="none"/><path d="M249.6,168.4 L234.6,145.4" stroke="currentColor" stroke-width="1" fill="none"/><path d="M234.6,145.4 L200.3,85.1" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M234.6,145.4 L200.3,85.1" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M234.6,145.4 L200.3,85.1" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M234.6,145.4 L200.3,85.1" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="251.6" cy="171.4" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="249.6" cy="168.4" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="249.6" cy="168.4" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="249.6" cy="168.4" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="236.6" cy="148.4" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="234.6" cy="145.4" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="234.6" cy="145.4" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="234.6" cy="145.4" r="0.96" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="202.3" cy="88.1" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="200.3" cy="85.1" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="200.3" cy="85.1" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="200.3" cy="85.1" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><polygon points="121,166.5 99.8,166.5 99.8,179.5 121,179.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="99.8,166.5 99.8,154.2 99.8,167.2 99.8,179.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="99.8,154.2 121,154.2 121,167.2 99.8,167.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="121,154.2 121,166.5 121,179.5 121,167.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="121,166.5 99.8,166.5 99.8,154.2 121,154.2" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M110.4,168.4 L125.4,145.4" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M110.4,168.4 L125.4,145.4" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M110.4,168.4 L125.4,145.4" stroke="var(--face)" stroke-width="4.199999999999999" fill="none"/><path d="M110.4,168.4 L125.4,145.4" stroke="currentColor" stroke-width="1" fill="none"/><path d="M125.4,145.4 L159.7,85.1" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M125.4,145.4 L159.7,85.1" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M125.4,145.4 L159.7,85.1" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M125.4,145.4 L159.7,85.1" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="112.4" cy="171.4" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="110.4" cy="168.4" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="110.4" cy="168.4" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="110.4" cy="168.4" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="127.4" cy="148.4" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="125.4" cy="145.4" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="125.4" cy="145.4" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="125.4" cy="145.4" r="0.96" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="161.7" cy="88.1" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="159.7" cy="85.1" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="159.7" cy="85.1" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="159.7" cy="85.1" r="1.2" fill="currentColor" stroke="none" stroke-width="1.4"/><polygon points="275,49 227.5,75.3 227.5,84.3 275,58" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="227.5,75.3 132.5,75.3 132.5,84.3 227.5,84.3" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="132.5,75.3 85,49 85,58 132.5,84.3" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="85,49 132.5,22.7 132.5,31.7 85,58" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="132.5,22.7 227.5,22.7 227.5,31.7 132.5,31.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="227.5,22.7 275,49 275,58 227.5,31.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="275,49 227.5,75.3 132.5,75.3 85,49 132.5,22.7 227.5,22.7" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><circle cx="262" cy="49" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="221" cy="71.7" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="139" cy="71.7" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="98" cy="49" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="139" cy="26.3" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="221" cy="26.3" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><polygon points="228,49 204,62.3 156,62.3 132,49 156,35.7 204,35.7" fill="var(--ink)" stroke="currentColor" stroke-width="1.3"/><polygon points="214,49 197,58.4 163,58.4 146,49 163,39.6 197,39.6" fill="var(--face)" stroke="var(--rim)" stroke-width="1.3"/><path d="M165,49 L195,49" stroke="currentColor" stroke-width="1" fill="none"/><path d="M180,43 L180,55" stroke="currentColor" stroke-width="1" fill="none"/></svg><div class="row"><span>FIG. 02</span><span>Engineering flex</span></div></div>
-<div class="copy"><div class="row"><h3>HEX-6P</h3><span class="sub">Stewart platform</span></div><p>Control six degrees of freedom with matched rotary servos, ball-joint rods and printed plates. Reuse the Arduino and PCA9685.</p>
-<div class="metric">6 matched servos<br><span>6 DOF · translation + rotation</span><b>+$36–$108 (?) + plates & rod stock</b></div>
-<button aria-label="Simulate HEX-6P">Open simulator <span>↘</span></button></div></article><article class="model m2">
-<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 212" role="img" aria-label="Tripod walker with manipulator" stroke-linejoin="round" stroke-linecap="round"><g fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="3 5"><ellipse cx="180" cy="164" rx="150" ry="32"/><path d="M16 164H344 M180 12V202"/></g><path d="M118.2,102.9 L88.4,98.8" stroke="var(--rim)" stroke-width="17" fill="none"/><path d="M118.2,102.9 L88.4,98.8" stroke="var(--ink)" stroke-width="14" fill="none"/><path d="M118.2,102.9 L88.4,98.8" stroke="var(--face)" stroke-width="9.799999999999999" fill="none"/><path d="M118.2,102.9 L88.4,98.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M88.4,98.8 L48.5,74.1" stroke="var(--rim)" stroke-width="19" fill="none"/><path d="M88.4,98.8 L48.5,74.1" stroke="var(--ink)" stroke-width="16" fill="none"/><path d="M88.4,98.8 L48.5,74.1" stroke="var(--face)" stroke-width="11.2" fill="none"/><path d="M88.4,98.8 L48.5,74.1" stroke="currentColor" stroke-width="1" fill="none"/><path d="M48.5,74.1 L16.6,131" stroke="var(--rim)" stroke-width="12" fill="none"/><path d="M48.5,74.1 L16.6,131" stroke="var(--ink)" stroke-width="9" fill="none"/><path d="M48.5,74.1 L16.6,131" stroke="var(--face)" stroke-width="6.3" fill="none"/><path d="M48.5,74.1 L16.6,131" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="120.2" cy="105.9" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="118.2" cy="102.9" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="118.2" cy="102.9" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="118.2" cy="102.9" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="90.4" cy="101.8" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="88.4" cy="98.8" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="88.4" cy="98.8" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="88.4" cy="98.8" r="2.16" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="50.5" cy="77.1" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="48.5" cy="74.1" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="48.5" cy="74.1" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="48.5" cy="74.1" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="16.6" cy="131" r="5" fill="currentColor" stroke="currentColor" stroke-width="1.4"/><path d="M146.2,72.4 L129.9,47.7" stroke="var(--rim)" stroke-width="17" fill="none"/><path d="M146.2,72.4 L129.9,47.7" stroke="var(--ink)" stroke-width="14" fill="none"/><path d="M146.2,72.4 L129.9,47.7" stroke="var(--face)" stroke-width="9.799999999999999" fill="none"/><path d="M146.2,72.4 L129.9,47.7" stroke="currentColor" stroke-width="1" fill="none"/><path d="M129.9,47.7 L108.1,20.3" stroke="var(--rim)" stroke-width="19" fill="none"/><path d="M129.9,47.7 L108.1,20.3" stroke="var(--ink)" stroke-width="16" fill="none"/><path d="M129.9,47.7 L108.1,20.3" stroke="var(--face)" stroke-width="11.2" fill="none"/><path d="M129.9,47.7 L108.1,20.3" stroke="currentColor" stroke-width="1" fill="none"/><path d="M108.1,20.3 L90.7,67.2" stroke="var(--rim)" stroke-width="12" fill="none"/><path d="M108.1,20.3 L90.7,67.2" stroke="var(--ink)" stroke-width="9" fill="none"/><path d="M108.1,20.3 L90.7,67.2" stroke="var(--face)" stroke-width="6.3" fill="none"/><path d="M108.1,20.3 L90.7,67.2" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="148.2" cy="75.4" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="146.2" cy="72.4" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="146.2" cy="72.4" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="146.2" cy="72.4" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="131.9" cy="50.7" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="129.9" cy="47.7" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="129.9" cy="47.7" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="129.9" cy="47.7" r="2.16" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="110.1" cy="23.3" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="108.1" cy="20.3" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="108.1" cy="20.3" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="108.1" cy="20.3" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="90.7" cy="67.2" r="5" fill="currentColor" stroke="currentColor" stroke-width="1.4"/><path d="M217.3,73.8 L235.4,49.9" stroke="var(--rim)" stroke-width="17" fill="none"/><path d="M217.3,73.8 L235.4,49.9" stroke="var(--ink)" stroke-width="14" fill="none"/><path d="M217.3,73.8 L235.4,49.9" stroke="var(--face)" stroke-width="9.799999999999999" fill="none"/><path d="M217.3,73.8 L235.4,49.9" stroke="currentColor" stroke-width="1" fill="none"/><path d="M235.4,49.9 L259.4,22.6" stroke="var(--rim)" stroke-width="19" fill="none"/><path d="M235.4,49.9 L259.4,22.6" stroke="var(--ink)" stroke-width="16" fill="none"/><path d="M235.4,49.9 L259.4,22.6" stroke="var(--face)" stroke-width="11.2" fill="none"/><path d="M235.4,49.9 L259.4,22.6" stroke="currentColor" stroke-width="1" fill="none"/><path d="M259.4,22.6 L278.7,70" stroke="var(--rim)" stroke-width="12" fill="none"/><path d="M259.4,22.6 L278.7,70" stroke="var(--ink)" stroke-width="9" fill="none"/><path d="M259.4,22.6 L278.7,70" stroke="var(--face)" stroke-width="6.3" fill="none"/><path d="M259.4,22.6 L278.7,70" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="219.3" cy="76.8" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="217.3" cy="73.8" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="217.3" cy="73.8" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="217.3" cy="73.8" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="237.4" cy="52.9" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="235.4" cy="49.9" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="235.4" cy="49.9" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="235.4" cy="49.9" r="2.16" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="261.4" cy="25.6" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="259.4" cy="22.6" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="259.4" cy="22.6" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="259.4" cy="22.6" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="278.7" cy="70" r="5" fill="currentColor" stroke="currentColor" stroke-width="1.4"/><polygon points="247.4,97.9 207.9,120.4 207.9,143.4 247.4,120.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="207.9,120.4 152.1,120.4 152.1,143.4 207.9,143.4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="152.1,120.4 112.6,97.9 112.6,120.9 152.1,143.4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="112.6,97.9 112.6,66.1 112.6,89.1 112.6,120.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="112.6,66.1 152.1,43.6 152.1,66.6 112.6,89.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="152.1,43.6 207.9,43.6 207.9,66.6 152.1,66.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="207.9,43.6 247.4,66.1 247.4,89.1 207.9,66.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="247.4,66.1 247.4,97.9 247.4,120.9 247.4,89.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="247.4,97.9 207.9,120.4 152.1,120.4 112.6,97.9 112.6,66.1 152.1,43.6 207.9,43.6 247.4,66.1" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><circle cx="237.3" cy="95.5" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="203.7" cy="114.6" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="156.3" cy="114.6" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="122.7" cy="95.5" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="122.7" cy="68.5" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="156.3" cy="49.4" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="203.7" cy="49.4" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="237.3" cy="68.5" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><polygon points="222,70 201,88.9 201,97.9 222,79" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="201,88.9 159,88.9 159,97.9 201,97.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="159,88.9 138,70 138,79 159,97.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="138,70 159,51.1 159,60.1 138,79" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="159,51.1 201,51.1 201,60.1 159,60.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="201,51.1 222,70 222,79 201,60.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="222,70 201,88.9 159,88.9 138,70 159,51.1 201,51.1" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><polygon points="206,70 193,81.7 167,81.7 154,70 167,58.3 193,58.3" fill="var(--ink)" stroke="currentColor" stroke-width="1.3"/><path d="M240.6,106.8 L270,105.5" stroke="var(--rim)" stroke-width="17" fill="none"/><path d="M240.6,106.8 L270,105.5" stroke="var(--ink)" stroke-width="14" fill="none"/><path d="M240.6,106.8 L270,105.5" stroke="var(--face)" stroke-width="9.799999999999999" fill="none"/><path d="M240.6,106.8 L270,105.5" stroke="currentColor" stroke-width="1" fill="none"/><path d="M270,105.5 L309.1,81.1" stroke="var(--rim)" stroke-width="19" fill="none"/><path d="M270,105.5 L309.1,81.1" stroke="var(--ink)" stroke-width="16" fill="none"/><path d="M270,105.5 L309.1,81.1" stroke="var(--face)" stroke-width="11.2" fill="none"/><path d="M270,105.5 L309.1,81.1" stroke="currentColor" stroke-width="1" fill="none"/><path d="M309.1,81.1 L340.4,139.3" stroke="var(--rim)" stroke-width="12" fill="none"/><path d="M309.1,81.1 L340.4,139.3" stroke="var(--ink)" stroke-width="9" fill="none"/><path d="M309.1,81.1 L340.4,139.3" stroke="var(--face)" stroke-width="6.3" fill="none"/><path d="M309.1,81.1 L340.4,139.3" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="242.6" cy="109.8" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="240.6" cy="106.8" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="240.6" cy="106.8" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="240.6" cy="106.8" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="272" cy="108.5" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="270" cy="105.5" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="270" cy="105.5" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="270" cy="105.5" r="2.16" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="311.1" cy="84.1" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="309.1" cy="81.1" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="309.1" cy="81.1" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="309.1" cy="81.1" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="340.4" cy="139.3" r="5" fill="currentColor" stroke="currentColor" stroke-width="1.4"/><path d="M205.2,130 L217.4,144.4" stroke="var(--rim)" stroke-width="17" fill="none"/><path d="M205.2,130 L217.4,144.4" stroke="var(--ink)" stroke-width="14" fill="none"/><path d="M205.2,130 L217.4,144.4" stroke="var(--face)" stroke-width="9.799999999999999" fill="none"/><path d="M205.2,130 L217.4,144.4" stroke="currentColor" stroke-width="1" fill="none"/><path d="M217.4,144.4 L233.7,122.1" stroke="var(--rim)" stroke-width="19" fill="none"/><path d="M217.4,144.4 L233.7,122.1" stroke="var(--ink)" stroke-width="16" fill="none"/><path d="M217.4,144.4 L233.7,122.1" stroke="var(--face)" stroke-width="11.2" fill="none"/><path d="M217.4,144.4 L233.7,122.1" stroke="currentColor" stroke-width="1" fill="none"/><path d="M233.7,122.1 L246.7,187.9" stroke="var(--rim)" stroke-width="12" fill="none"/><path d="M233.7,122.1 L246.7,187.9" stroke="var(--ink)" stroke-width="9" fill="none"/><path d="M233.7,122.1 L246.7,187.9" stroke="var(--face)" stroke-width="6.3" fill="none"/><path d="M233.7,122.1 L246.7,187.9" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="207.2" cy="133" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="205.2" cy="130" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="205.2" cy="130" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="205.2" cy="130" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="219.4" cy="147.4" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="217.4" cy="144.4" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="217.4" cy="144.4" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="217.4" cy="144.4" r="2.16" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="235.7" cy="125.1" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="233.7" cy="122.1" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="233.7" cy="122.1" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="233.7" cy="122.1" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="246.7" cy="187.9" r="5" fill="currentColor" stroke="currentColor" stroke-width="1.4"/><path d="M143.6,126.6 L125.9,138.7" stroke="var(--rim)" stroke-width="17" fill="none"/><path d="M143.6,126.6 L125.9,138.7" stroke="var(--ink)" stroke-width="14" fill="none"/><path d="M143.6,126.6 L125.9,138.7" stroke="var(--face)" stroke-width="9.799999999999999" fill="none"/><path d="M143.6,126.6 L125.9,138.7" stroke="currentColor" stroke-width="1" fill="none"/><path d="M125.9,138.7 L102.4,116" stroke="var(--rim)" stroke-width="19" fill="none"/><path d="M125.9,138.7 L102.4,116" stroke="var(--ink)" stroke-width="16" fill="none"/><path d="M125.9,138.7 L102.4,116" stroke="var(--face)" stroke-width="11.2" fill="none"/><path d="M125.9,138.7 L102.4,116" stroke="currentColor" stroke-width="1" fill="none"/><path d="M102.4,116 L83.6,180.7" stroke="var(--rim)" stroke-width="12" fill="none"/><path d="M102.4,116 L83.6,180.7" stroke="var(--ink)" stroke-width="9" fill="none"/><path d="M102.4,116 L83.6,180.7" stroke="var(--face)" stroke-width="6.3" fill="none"/><path d="M102.4,116 L83.6,180.7" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="145.6" cy="129.6" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="143.6" cy="126.6" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="143.6" cy="126.6" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="143.6" cy="126.6" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="127.9" cy="141.7" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="125.9" cy="138.7" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="125.9" cy="138.7" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="125.9" cy="138.7" r="2.16" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="104.4" cy="119" r="10" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="102.4" cy="116" r="10" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="102.4" cy="116" r="6.2" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="102.4" cy="116" r="2.4" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="83.6" cy="180.7" r="5" fill="currentColor" stroke="currentColor" stroke-width="1.4"/><path d="M194,74 L204,30" stroke="var(--rim)" stroke-width="14" fill="none"/><path d="M194,74 L204,30" stroke="var(--ink)" stroke-width="11" fill="none"/><path d="M194,74 L204,30" stroke="var(--face)" stroke-width="7.699999999999999" fill="none"/><path d="M194,74 L204,30" stroke="currentColor" stroke-width="1" fill="none"/><path d="M204,30 L250,45" stroke="var(--rim)" stroke-width="12" fill="none"/><path d="M204,30 L250,45" stroke="var(--ink)" stroke-width="9" fill="none"/><path d="M204,30 L250,45" stroke="var(--face)" stroke-width="6.3" fill="none"/><path d="M204,30 L250,45" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="196" cy="77" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="194" cy="74" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="194" cy="74" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="194" cy="74" r="2.16" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="206" cy="33" r="8" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="204" cy="30" r="8" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="204" cy="30" r="4.96" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="204" cy="30" r="1.92" fill="currentColor" stroke="none" stroke-width="1.4"/><circle cx="252" cy="48" r="6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="250" cy="45" r="6" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="250" cy="45" r="3.7199999999999998" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="250" cy="45" r="1.44" fill="currentColor" stroke="none" stroke-width="1.4"/><path d="M250,45 L267,43" stroke="currentColor" stroke-width="4" fill="none"/><path d="M250,45 L261,58" stroke="currentColor" stroke-width="4" fill="none"/></svg><div class="row"><span>FIG. 03</span><span>Boss build</span></div></div>
-<div class="copy"><div class="row"><h3>HEX-18</h3><span class="sub">Walker + mini-arm</span></div><p>Alternate two tripods under a six-legged chassis. Add a 2–3 DOF front arm in a later phase.</p>
-<div class="metric">18 servos + optional arm<br><span>Two PCA9685 boards · Phase 2/3</span><b>~$90 (?) in leg servos + frame & power</b></div>
-<button aria-label="Simulate HEX-18">Open simulator <span>↘</span></button></div></article></div>
-<p class="space small">AR-6S is the quickest route to $0 webcam pick-and-place. The “6-DOF” arm counts five motion axes plus grip. HEX-6P pricing assumes shared electronics. HEX-18 is built for the world beneath our feet.</p></section>
-<section id="sim"><div class="row heading"><div><div class="eyebrow">02 / Motion study</div><h2>Kinematics simulator</h2></div>
-<div class="actions" id="tabs"><button class="m0">AR-6S</button><button class="m1">HEX-6P</button><button class="m2">HEX-18</button></div></div>
-<div class="panel console m0" id="console"><div class="scope"><div class="row"><span id="view"></span><span>● LIVE MODEL</span></div>
-<canvas id="plot" width="1320" height="740" aria-label="Animated kinematic diagram"></canvas>
-<div id="report" class="report" aria-live="polite"></div></div>
-<div class="controls"><div id="sliders"></div><button id="reset">↺ Reset pose</button></div></div>
-<p id="limits" class="small"></p></section>
-<section id="vision"><div class="eyebrow">03 / Machine vision</div><h2>Zero-Pi vision</h2>
-<p>Use the webcam you already have. Select a stage to trace a target from pixels to motion.</p>
-<div class="flow"><button>Laptop webcam<small>Overhead view</small></button><span>→</span><button>$0 vision<small>OpenCV + ArUco</small></button><span>→</span><button>USB Serial<small>115200 baud</small></button><span>→</span><button>Arduino<small>PCA9685 · PWM</small></button><span>→</span><button>Servos<small>↑ 6 V 10 A PSU</small></button></div>
-<div id="explain" aria-live="polite"></div>
-<div class="two"><div class="panel"><h3>Calibrate the desk</h3>
-<label class="check"><input type="checkbox"><span>Print <a href="https://chev.me/arucogen/">4×4 (50) ArUco IDs 0–3</a> at 30 mm with a 5 mm white margin.</span></label>
-<label class="check"><input type="checkbox">Measure centers from the base, starting bottom left, then bottom right, top right and top left. Update WORLD_CORNERS_MM.</label>
-<label class="check"><input type="checkbox">Run the bridge without a port. Map all four centers to desk millimeters with cv2.aruco and a homography.</label>
-<label class="check"><input type="checkbox">Check (0, 160) mm within ±2–3 mm. Verify offsets and joint limits before trying a 40 mm hover.</label></div>
-<div class="panel"><h3>When the cable comes off</h3><p><a href="https://www.dfrobot.com/product-1922.html">DFRobot HuskyLens ↗</a> · ~$34.90–$38.40 (?)</p><p>Teach the K210 a color or tag with its Learn button. Read coordinates over I2C or UART.</p>
-<p><a href="https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-p-5639.html">Seeed XIAO ESP32S3 Sense ↗</a> · ~$19.90 (?)</p><p>Track blobs locally or stream video to the laptop. Protect the 3.3 V inputs from 5 V logic.</p><p><a href="vision/laptop_vision_bridge.py">Open laptop bridge ↗</a></p></div></div></section>
-<section id="cad"><div class="eyebrow">04 / Reference library</div><h2>CAD &amp; repositories</h2>
-<p>Check licenses, horn spacing, joint travel and mass before printing. These designs use different mounts and controllers.</p>
-<div class="three"><a class="repo" href="https://www.thingiverse.com/thing:1454048"><small>daGHIZmo · Thingiverse</small><h3>EEZYbotARM MK2</h3><p>Study the larger printed linkage and gripper before adapting mounts.</p></a><a class="repo" href="https://howtomechatronics.com/tutorials/arduino/diy-arduino-robot-arm-with-smartphone-control/"><small>Arduino · Tutorial</small><h3>How To Mechatronics</h3><p>MG996R and SG90 arm with five axes plus grip. Includes STLs, circuit and sketch.</p></a><a class="repo" href="https://www.printables.com/model/971320-6dof-robot-arm-modular-cheap-educational"><small>sydaio · Printables</small><h3>Modular 6DoF</h3><p>MG996R and MG90S modules for learning. Search snapshot only (?) — reopen before slicing.</p></a><a class="repo" href="https://github.com/NicHub/stewart-platform-esp32"><small>NicHub · GitHub</small><h3>ESP32 Stewart</h3><p>Rotary IK, plate DXF and top STL. This reference moves the driver to 0x41.</p></a><a class="repo" href="https://github.com/xoxota99/stewy"><small>xoxota99 · GitHub</small><h3>Stewduino</h3><p>Teensy ball balancing with PID, touchscreen feedback and CAD. GPL-3.0.</p></a><a class="repo" href="https://github.com/ThomasKNR/RotaryStewartPlatform"><small>ThomasKNR · GitHub</small><h3>Rotary Stewart</h3><p>Arduino sketch, C++ serial library and laser-cut DXF templates.</p></a></div>
-<details><summary>Why we parked stepper builds · AR2 / AR4 / BCN3D Moveo</summary><p><a href="https://github.com/chris-annin/ar2">Annin AR2</a> uses geared steppers, <a href="https://github.com/Annin-Robotics/ar4-hmi">AR4</a> uses closed-loop stepper gearmotors and <a href="https://github.com/BCN3D/BCN3D-Moveo">BCN3D Moveo</a> runs Marlin. Their motors and drivers fall outside this hobby-servo budget.</p></details></section>
-<section id="bom"><div class="eyebrow">05 / Procurement</div><h2>Verified BOM</h2>
-<p>December 16, 2026 · USD before shipping, tax and import fees. (?) marks estimates or variable listings. Alternatives are separate choices.</p>
-<div class="safety"><b>Servo power must come from an external 5V–6V 10A PSU.</b> Connect common ground to Arduino GND. Never power servos from Arduino 5V. Keep V+ separate from logic VCC. Check polarity and use a DC-rated cutoff. A stall can exceed 10 A.<br>
-<a href="firmware/arm_controller/arm_controller.ino">arm_controller.ino ↗</a> · Uncompiled / PC-modeled starter code. Compile and calibrate one unloaded joint at a time.</div>
-<div class="actions" id="filters"><button data-filter="" aria-pressed="true">All</button><button data-filter="a" aria-pressed="false">Starter AR-6S</button><button data-filter="s" aria-pressed="false">Stewart HEX-6P</button><button data-filter="v" aria-pressed="false">Zero-Pi Vision</button></div>
-<div class="tablebox"><table><thead><tr><th>Part / source ↗</th><th>Role</th><th>Qty</th><th>Unit price</th></tr></thead><tbody>
-<tr data-group="as"><td><a href="https://store-usa.arduino.cc/products/uno-r4-minima">Arduino UNO R4 Minima, ABX00080 (USB-C)</a></td><td>USB-C controller</td><td>1</td><td>$20.00</td></tr>
-<tr data-group="as"><td><a href="https://www.adafruit.com/product/815">Adafruit 16-ch 12-bit PWM/servo driver (PCA9685), #815</a></td><td>16-channel PWM</td><td>1</td><td>$14.95</td></tr>
-<tr data-group="as"><td><a href="https://www.adafruit.com/product/658">5 V 10 A switching supply, 2.1 mm plug, #658</a></td><td>Servo rail · priced cart</td><td>1</td><td>$29.95</td></tr>
-<tr data-group="as"><td><a href="https://www.sparkfun.com/dc-barrel-jack-adapter-female.html">DC barrel jack to screw terminal, female</a></td><td>Verify current rating</td><td>1</td><td>$3.75</td></tr>
-<tr data-group="as"><td><a href="https://www.amazon.com/dp/B0F8C1VMT6">1000 µF 25 V electrolytic capacitor (Rubycon listing)</a></td><td>V+ smoothing</td><td>1</td><td>$6.99 (?)</td></tr>
-<tr data-group="a"><td><a href="https://rcdrone.top/products/ds3225mg-digital-servo">Shoulder: DSServo DS3225MG, 180°</a></td><td>Shoulder</td><td>1</td><td>$25.86 (?)</td></tr>
-<tr data-group="a"><td><a href="https://aifitlab.com/products/dsservo-ds3218-mg-servo-motor">Base + elbow: DSSERVO DS3218 MG, 180°</a></td><td>Base + elbow</td><td>2</td><td>$17.00 (?)</td></tr>
-<tr data-group="a"><td><a href="https://www.waveshare.com/MG996R-Servo.htm">Wrist pitch: MG996R, SKU 15299</a></td><td>Wrist pitch</td><td>1</td><td>$4.99 (?)</td></tr>
-<tr data-group="a"><td><a href="https://www.adafruit.com/product/1143">Wrist roll + gripper: MG90D metal-gear micro, #1143</a></td><td>Wrist roll + grip</td><td>2</td><td>$9.95</td></tr>
-<tr data-group="as"><td><a href="https://www.adafruit.com/product/1951">Female/female jumpers, #1951</a></td><td>Signal wiring</td><td>1</td><td>$1.95</td></tr>
-<tr data-group="as"><td><a href="https://www.adafruit.com/product/1954">Female/male jumpers, #1954</a></td><td>Signal wiring</td><td>1</td><td>$1.95</td></tr>
-<tr data-group="as"><td><a href="https://www.amazon.com/dp/B07F5NJDYM">6 V 10 A adapter</a></td><td>Alternative · check 2.5 mm plug & polarity</td><td>1</td><td>$15.89 (?)</td></tr>
-<tr data-group="s"><td><a href="https://www.waveshare.com/MG996R-Servo.htm">MG996R · matched set</a></td><td>Budget rotary drives</td><td>6</td><td>$4.99 (?)</td></tr>
-<tr data-group="s"><td><a href="https://aifitlab.com/products/dsservo-ds3218-mg-servo-motor">DS3218 MG · matched set</a></td><td>Alternative rotary drives</td><td>6</td><td>$17.00 (?)</td></tr>
-<tr data-group="s"><td><a href="https://us.store.bambulab.com/products/m3-aluminum-rod-end-ball-joint">M3 rod ends · pack of 12</a></td><td>Two joints per rod</td><td>1</td><td>$5.99</td></tr>
-<tr data-group="s"><td>M3 pushrods + hardware</td><td>Equal lengths</td><td>6</td><td>(?)</td></tr>
-<tr data-group="s"><td>Base and top plates</td><td>Printed or laser-cut</td><td>2</td><td>(?)</td></tr>
-<tr data-group="s"><td><a href="https://www.adafruit.com/product/4754">Adafruit BNO085</a></td><td>Optional IMU</td><td>1</td><td>$29.50</td></tr>
-<tr data-group="v"><td><a href="https://pypi.org/project/opencv-python/">Laptop + webcam</a></td><td>Use existing hardware</td><td>1</td><td>$0</td></tr>
-<tr data-group="v"><td><a href="https://www.dfrobot.com/product-1922.html">DFRobot HuskyLens</a></td><td>K210 · I2C or UART</td><td>1</td><td>$34.90–$38.40 (?)</td></tr>
-<tr data-group="v"><td><a href="https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-p-5639.html">Seeed XIAO ESP32S3 Sense</a></td><td>TinyML or Wi-Fi</td><td>1</td><td>~$19.90 (?)</td></tr>
-</tbody></table></div><p class="small">The first 11 rows total $164.29 (?) with a 5 V supply. Add filament, fasteners, bearing, extensions, USB-C cable, switch and multimeter. The ~$146 (?) variant drops to 1.77× shoulder margin at 5 V. Shorten the arm or reduce payload. MG90S data stands in for unverified MG90D mass (?).</p></section>
-<section id="progress"><div class="eyebrow">06 / Team notebook</div><div class="row heading"><h2>Build progress</h2><small id="source"></small></div>
-<p id="active"></p><div class="phases" id="phases"></div>
-<div class="two"><div class="panel"><h3>Build log</h3><div id="log"></div><div id="parts"></div></div>
-<div class="panel"><h3>GitHub &amp; Drive prep</h3><p>Taedyn owns the build. JC and Kasper can follow each milestone. Checkmarks are local to this view.</p>
-<label class="check"><input type="checkbox">Confirm Taedyn’s GitHub handle.</label>
-<label class="check"><input type="checkbox"><span>Verify @oregonstate.edu and <a href="https://github.com/settings/education/benefits">apply for the GitHub Student Developer Pack ↗</a> with proof of enrollment.</span></label>
-<label class="check"><input type="checkbox">Plan collaborator access and a progress.json pull request for each milestone.</label>
-<p>Proposed Drive folder · Hexapod.info</p><label class="check"><input type="checkbox">01-CAD-STLs</label><label class="check"><input type="checkbox">02-BOM-Receipts</label><label class="check"><input type="checkbox">03-Wiring-Code</label><label class="check"><input type="checkbox">04-Build-Photos-Videos</label></div></div></section>
-<footer class="row mono"><span>HEXAPOD.INFO · OSU WORKBENCH</span><a href="README.md">Lab guide ↗</a></footer></main>
-<script>
-'use strict';
-const snapshot={
-  "updated": "2026-12-16",
-  "activeStep": "Pick AR-6S, HEX-6P, or HEX-18 & verify GitHub handle",
-  "milestones": [
-    {"phase": 0, "title": "Choose the build", "status": "doing", "percent": 0, "note": "Compare the three simulations and confirm Taedyn’s username."},
-    {"phase": 1, "title": "First motion", "status": "todo", "percent": 0, "note": "Check CAD fit, measure the supply and calibrate one unloaded joint."},
-    {"phase": 2, "title": "Coordinated motion", "status": "todo", "percent": 0, "note": "Test a pose or tripod cycle and record measured limits."},
-    {"phase": 3, "title": "Vision demo", "status": "todo", "percent": 0, "note": "Validate a target with a ruler and share a demo with JC and Kasper."}
-  ],
-  "log": [
-    {"date": "2026-12-16", "text": "Three candidate designs and a laptop vision path are ready for Taedyn at OSU to compare."},
-    {"date": "2026-12-16", "text": "Kasper’s test notes are open. First prompt — which motion was hardest to repeat? No bench results yet."}
-  ],
-  "parts": [
-    {"name": "Controller and PWM driver", "status": "Proposed"},
-    {"name": "External servo supply", "status": "Verify before use"},
-    {"name": "Servos and frame", "status": "Awaiting model choice"}
-  ]
-}
-;
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HEXAPOD.INFO · Open Robotics Lab (AR-6S &amp; HEX-6P)</title>
+  <meta name="description" content="Taedyn's OSU robotics workbench. Compare AR-6S and HEX-6P across Low, Medium, and High budgets, inspect watertight 3D print STLs, simulate tier-aware kinematics, and track build milestones.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#models">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="30" height="30" fill="none" stroke="#52dbfa" stroke-width="2.4" aria-hidden="true">
+          <path d="M18 2 32 10V26L18 34 4 26V10Z M4 10 18 18 32 10M18 18V34"/>
+          <circle cx="18" cy="18" r="4" fill="#0b0f14"/>
+        </svg>
+        HEXAPOD.INFO <span>· ROBOTICS LAB</span>
+      </a>
 
-const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
-const modes=[
- [['Target reach X','mm',60,400,270],['Height Z','mm',0,300,90],['Base yaw','°',-70,70,0],['Wrist pitch','°',-90,60,-25],['Gripper open','°',40,120,75],['Payload','g',0,250,100]],
- [['Surge','mm',-60,60,0],['Sway','mm',-60,60,0],['Heave','mm',-50,50,0],['Roll','°',-30,30,6],['Pitch','°',-30,30,-6],['Yaw','°',-40,40,0]],
- [['Walk speed','%',0,100,55],['Stride','%',0,100,65],['Turn','%',-100,100,0]]
-];
-const notes=[
- 'Elevation view in the yaw plane. The dashed 350 mm design radius assumes 100 g and DS3225 at 5 V. The 400 mm / 200 g redesign fails 2× (1.56×). Static estimates use provisional link masses and horn offsets. Verify travel and collisions before use.',
- 'Illustrative dimensions only (mm) · base radius 125, top radius 90, neutral height 145, horn 25, rod 155. L1–L6 are shaft-to-anchor distances. The 130–180 mm bounds are necessary but horn-plane reach also matters. Verify joint articulation in CAD.',
- 'Top view · cyan and green tripods alternate. Rings show planted feet. Peak is an all-stall MG996R estimate of 1.4–2.5 A per servo. Gait speed cannot limit stall current. Use two drivers and design a separate high-current power system.'
-];
-let mode=0, state, angle=0, frame=0, previous=0;
-const canvas=$('plot'), ctx=canvas.getContext('2d'), rad=Math.PI/180, amber='#ffb44c',cyan='#52dbfa',green='#5de6ac',red='#ff897b',grey='#9aafc5',ink='#0d151f';
-const {sin,cos,abs,hypot,acos,atan2,PI}=Math;
-ctx.scale(2,2);
-function path(points,stroke,width=1,fill='',dash=[]){
- ctx.beginPath();ctx.setLineDash(dash);ctx.lineWidth=width;ctx.lineJoin=ctx.lineCap='round';
- points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
- if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
- ctx.strokeStyle=stroke;ctx.stroke();ctx.setLineDash([]);
-}
-function circle([x,y],r,color,fill=ink){
- ctx.beginPath();ctx.arc(x,y,r,0,2*PI);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke()
-}
-function label(t,x,y,color=grey){ctx.fillStyle=color;ctx.font='15px monospace';ctx.fillText(t,x,y)}
-function grid(){
- ctx.clearRect(0,0,660,370);
- for(let i=0;i<=660;i+=25)path([[i,0],[i,370]],'#192838');
- for(let i=0;i<=370;i+=25)path([[0,i],[660,i]],'#192838')
-}
-function link(a,b,color,w=12){
- path([a,b],color,w);path([a,b],'#182a3d',w-4);path([a,b],color,1)
-}
-function joint(p,color,r=10){circle(p,r,color);circle(p,3,color,color)}
-function warning(msg){return '<strong class="warning">'+msg+'</strong>'}
-function arm(){
- const [x,z,yaw,degrees,grip,g]=state, p=degrees*rad;
- const wx=x-100*cos(p),wz=z-100*sin(p),d=(wx*wx+wz*wz-130*130-120*120)/(2*130*120);
- const origin=[90,330], point=(x,z)=>[90+x*.9,330-z*.9], tip=point(x,z);
- for(const r of [400,350]){
-   const arc=Array.from({length:91},(_,i)=>point(r*cos(i*rad),r*sin(i*rad)));
-   path(arc,r===400?red:green,1.6,'',[5,6])
- }
- path([[90,10],origin,[495,330]],grey);label('Z',65,22);label('X',506,336);
- for(let i=0;i<=400;i+=100)label(i,82+i*.9,354);
- label('350 mm',495,46,green);label('400 mm',495,69,red);
- label('BASE YAW',495,126);circle([533,194],43,grey);
- const needle=[533+36*sin(yaw*rad),194-36*cos(yaw*rad)];
- path([[533,194],needle],amber,3);circle(needle,4,amber,amber);label(yaw+'°',517,260,amber);
- path([[tip[0],330],tip,[90,tip[1]]],grey,1,'',[3,5]);circle(tip,8,cyan);
- if(abs(d)>1){
-  $('report').innerHTML=warning('Unreachable target · move inside the two-link workspace.')+'<br>Wrist distance '+hypot(wx,wz).toFixed(1)+' mm · allowed 10–250 mm';
-  return
- }
- const bend=acos(d),u=atan2(wz,wx)+atan2(120*sin(bend),130+120*d),v=u-bend;
- const elbow=point(130*cos(u),130*sin(u)),wrist=point(wx,wz);
- link(origin,elbow,amber,23);link(elbow,wrist,amber,18);link(wrist,tip,cyan,11);
- for(const [i,a] of [origin,elbow,wrist].entries())joint(a,amber,14-i*2);
- for(const sign of [-1,1]){
-  const offset=sign*(grip-35)*.18;
-  const jaw=t=>[tip[0]+t*cos(p)+offset*sin(p),tip[1]-t*sin(p)+offset*cos(p)];
-  path([jaw(-12),jaw(5)],cyan,3)
- }
- const hand=(.0134*3+.08*6+g/1000*10)*cos(p);
- const e=(.06*6+(.055+.0134+.08+g/1000)*12)*cos(v)+hand;
- const s=(.08*6.5+(.06+.06+.055+.0134+.08+g/1000)*13)*cos(u)+e;
- const angles=[90+yaw,30+u/rad,20+bend/rad,90+(p-v)/rad,90,grip];
- const travel=angles.every((a,i)=>a>=[20,30,20,20,20,40][i]&&a<=[160,150,160,160,160,120][i]);
- const pass=abs(s)*2<=24.5&&abs(e)*2<=18;
- const margin=(t,m)=>abs(t)<.001?'∞':(m/abs(t)).toFixed(2);
- let message='Shoulder '+abs(s).toFixed(2)+' kg·cm ('+margin(s,24.5)+'×) · Elbow '+abs(e).toFixed(2)+' kg·cm ('+margin(e,18)+'×)<br>';
- message+=pass?'<strong>PASS · ≥2× static margin</strong>':warning('WARN · below 2×');
- if(!travel)message+=' '+warning('Joint limit');
- if(g>100)message+=' '+warning('Over 100 g design load');
- if(pass&&travel&&g<=100)message+='<div class="actions"><code id="packet">J,'+angles.map(Math.round).join(',')+'</code><button id="copy">Copy command</button></div>';
- $('report').innerHTML=message;
- if($('copy'))$('copy').onclick=async function(){
-  const node=$('packet');
-  try{await navigator.clipboard.writeText(node.textContent);this.textContent='Copied'}
-  catch{const range=document.createRange();range.selectNodeContents(node);getSelection().removeAllRanges();getSelection().addRange(range);this.textContent=document.execCommand('copy')?'Copied':'Press Ctrl+C'}
- }
-}
-function platform(){
- const [dx,dy,dz,r,p,y]=state.map((v,i)=>i<3?v:v*rad);
- // Rz(yaw) Ry(pitch) Rx(roll) applied to each local top anchor (x,y,0).
- function rotate([a,b]){
-  const x=cos(p)*a+sin(p)*sin(r)*b, q=cos(r)*b;
-  return [dx+cos(y)*x-sin(y)*q,dy+sin(y)*x+cos(y)*q,145+dz-sin(p)*a+cos(p)*sin(r)*b]
- }
- // Fit the illustration even at the extremes of the translation sliders.
- const zoom=Math.min(1,235/(145+dz+98+Math.max(0,-dx-dy)*.48));
- const project=([x,y,z])=>[326+zoom*1.18*(x-y),249+zoom*(.46*(x+y)-z)];
- const base=[],top=[],legs=[];
- for(let i=0;i<6;i++){
-  const sign=i%2?1:-1,a=(60*i-18*sign)*rad,b=(60*i+18*sign)*rad;
-  const B=[125*cos(a),125*sin(a),0],P=rotate([90*cos(b),90*sin(b)]);
-  const [x,y,z]=P.map((n,k)=>n-B[k]),length=hypot(x,y,z);
-  const beta=a+sign*PI/2, L=length**2-(155**2-25**2), M=50*z,N=50*(cos(beta)*x+sin(beta)*y);
-  const ok=abs(L)<=hypot(M,N), alpha=ok?Math.asin(L/hypot(M,N))-atan2(N,M):0;
-  const horn=project([B[0]+25*cos(alpha)*cos(beta),B[1]+25*cos(alpha)*sin(beta),25*sin(alpha)]);
-  base.push(project(B));top.push(project(P));legs.push({length,ok,horn})
- }
- path(base,grey,2,'#223446');
- legs.forEach(({horn,ok},i)=>{
-  const c=ok?cyan:red;
-  if(ok){link(base[i],horn,amber,7);link(horn,top[i],c,6);joint(horn,c,5)}
-  else path([base[i],top[i]],red,3,'',[5,5]);
-  joint(base[i],c,8);label('L'+(i+1),base[i][0]-9,base[i][1]+26,c)
- });
- path(top,cyan,2,'#174c60d9');top.forEach(t=>joint(t,cyan,6));
- $('report').innerHTML=legs.map(({length,ok},i)=>{
-   const s='L'+(i+1)+' '+length.toFixed(1)+' mm';
-   return ok?s:warning(s+(length<130?' MIN':length>180?' MAX':' ANGLE'))
- }).join(' · ')+'<br>'+(legs.every(l=>l.ok)?'<strong>All six within modeled stroke</strong>':warning('Stroke or horn-plane limit · reduce tilt or translation'))
-}
-function walk(now){
- if(mode!==2)return;
- const [speed,stride,turn]=state;
- angle+=Math.min(70,now-previous)*speed*.00008;previous=now;
- grid();
- for(let i=0;i<6;i++){
-   const side=i<3?-1:1,row=i%3-1,t=angle+(i%2?PI:0);
-   const lift=Math.max(0,sin(t))*stride/100, col=i%2?green:cyan;
-   const a=[330+side*66,183+row*66],b=[330+side*103,183+row*89],k=[330+side*(155-13*lift),183+row*105];
-   const foot=[330+side*(210-26*lift),183+row*105+cos(t)*stride*.32*(1-side*turn/100)];
-   link(a,b,col);link(b,k,col);link(k,foot,col,9);[a,b,k].forEach(j=>joint(j,col,8));
-   if(lift<.001)circle(foot,14,col);
-   circle(foot,6,col,col)
- }
- path([[267,103],[330,78],[393,103],[393,263],[330,288],[267,263]],grey,3,'#1a2a3b');
- path([[315,154],[330,133],[345,154]],cyan,4);label('HEX-18',303,195);
- if($('mini').checked){link([330,123],[302,66],amber);link([302,66],[330,33],amber);joint([302,66],amber);path([[319,14],[319,33],[341,33],[341,14]],amber,4)}
- label('A',30,34,cyan);label('B',30,60,green);
- frame=requestAnimationFrame(walk)
-}
-function draw(){
- cancelAnimationFrame(frame);grid();
- if(mode===0)arm();
- else if(mode===1)platform();
- else{
-  const count=$('mini').checked?21:18;
-  $('report').innerHTML='MG996R × '+count+' · '+(count*1.4).toFixed(1)+'–'+(count*2.5).toFixed(1)+' A peak (?)<meter min="0" max="52.5" low="10" high="10" optimum="0" value="'+count*2.5+'"></meter>'+warning('Exceeds the bench 10 A supply')+(count>18?' · assumes 3 extra servos':'');
-  previous=performance.now();walk(previous)
- }
-}
-function select(i){
- mode=i;angle=0;state=modes[i].map(d=>d[4]);
- all('.model').forEach((m,k)=>m.classList.toggle('selected',i===k));
- all('#tabs button').forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
- $('console').className='panel console m'+i;
- $('view').textContent=['AR-6S / ELEVATION','HEX-6P / ISOMETRIC','HEX-18 / PLAN'][i];
- $('limits').textContent=notes[i];
- $('sliders').innerHTML=modes[i].map(([title,unit,lo,hi,v],k)=>'<label><span class="row">'+title+'<output id="v'+k+'">'+v+' '+unit+'</output></span><input aria-label="'+title+'" type="range" min="'+lo+'" max="'+hi+'" value="'+v+'"></label>').join('')+(i===2?'<label><input id="mini" type="checkbox"> Front mini-arm</label>':'');
- all('#sliders input[type=range]').forEach((el,k)=>el.oninput=()=>{
-  state[k]=+el.value;$('v'+k).value=el.value+' '+modes[i][k][1];draw()
- });
- if(i===2)$('mini').onchange=draw;
- draw()
-}
-all('.model').forEach((m,i)=>m.onclick=()=>{select(i);location.hash='sim';$('sim').scrollIntoView()});
-all('#tabs button').forEach((b,i)=>b.onclick=()=>select(i));
-$('reset').onclick=()=>select(mode);
-select(0);
+      <nav class="main-nav" aria-label="Primary sections">
+        <a href="#models">Designs</a>
+        <a href="#sim">Kinematics Sim</a>
+        <a href="#cad">3D Print CAD</a>
+        <a href="#bom">Cost Sheets</a>
+        <a href="#vision">Vision &amp; Firmware</a>
+        <a href="#progress">Progress &amp; Access</a>
+      </nav>
 
-const flowText=[
- 'Clamp the camera overhead. An existing laptop and webcam add $0. Keep the base and all four markers fixed.',
- 'opencv-python finds a green target in HSV. Optional YOLOv8n recognizes everyday objects. A four-corner cv2.aruco homography maps the target to millimeters.',
- 'The laptop solves inverse kinematics and previews a J line. With a port enabled, press Space for a manual send via pyserial at 115200 baud.',
- 'The Arduino clamps six angles and slews channels 0–5 on the PCA9685 at 50 Hz. STATUS reports commands only.',
- 'The PWM signal sets position. An external 5–6 V 10 A supply feeds V+ independently. Share ground with Arduino GND. Never feed servos from Arduino 5V.'
-];
-function buttons(selector,callback){
- const elements=all(selector);
- elements.forEach((b,i)=>b.onclick=()=>{
-  elements.forEach((e,k)=>e.setAttribute('aria-pressed',String(i===k)));callback(b,i)
- });
- elements[0].click()
-}
-buttons('.flow button',(_,i)=>$('explain').textContent=flowText[i]);
-buttons('#filters button',b=>all('tbody tr').forEach(row=>row.hidden=!row.dataset.group.includes(b.dataset.filter)));
-function add(parent,tag,text='',cls=''){
- const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el
-}
-function progress(data,source){
- const containers=['phases','log','parts'].map(()=>document.createDocumentFragment());
- const [phases,log,parts]=containers;
- data.milestones.forEach(m=>{
-  const item=add(phases,'article','','phasecard '+m.status);
-  add(item,'small','PHASE 0'+m.phase+' / '+m.status.toUpperCase());
-  add(item,'h3',m.title);
-  const bar=add(item,'progress');bar.max=100;bar.value=m.percent;bar.setAttribute('aria-label',m.title);
-  add(item,'p',m.percent+'% · '+m.note)
- });
- data.log.forEach(l=>add(log,'p',l.date+' · '+l.text));
- data.parts.forEach(p=>{const el=add(parts,'div',p.name,'row');add(el,'span',p.status)});
- ['phases','log','parts'].forEach((id,i)=>$(id).replaceChildren(containers[i]));
- $('source').textContent=source+' · '+data.updated;
- $('active').textContent=data.activeStep;
- const active=data.milestones.find(m=>m.status==='doing');
- $('phaseTag').textContent=active?'PHASE 0'+active.phase+' / 03':'BUILD PROGRESS'
-}
-progress(snapshot,'Offline snapshot');
-if(/^https?:$/.test(location.protocol)){
- fetch('./progress.json',{cache:'no-store'}).then(response=>{
-  if(!response.ok)throw Error('Unavailable');
-  return response.json()
- }).then(data=>progress(data,'progress.json')).catch(()=>progress(snapshot,'Snapshot · check progress.json'))
-}
-</script></body></html>
+      <div class="header-tools">
+        <a class="phase-pill" id="phaseTag" href="#progress">PHASE 00 / 03</a>
+        <button type="button" class="btn-edit" id="openEditorBtn">
+          <span class="draft-dot" id="draftDot" aria-hidden="true"></span>
+          <span>&#9998; Team Edit Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- SECTION 1: FLAGSHIP DESIGNS -->
+    <section id="models">
+      <div class="eyebrow">01 / OSU Open Robotics Workbench · Two Flagship Builds</div>
+      <h1>Build two real machines<span>.</span></h1>
+      <p class="hero-sub">Compare <strong>AR-6S</strong> and <strong>HEX-6P</strong> across Low, Medium, and High budgets — download watertight 3D print files and verify motion before buying parts.</p>
+
+      <div class="grid-2" id="flagshipGrid">
+        <!-- AR-6S Flagship Card -->
+        <article class="model-card m0 selected" id="card-ar6s" data-build="ar6s">
+          <div class="art">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 212" role="img" aria-label="AR-6S Serial robot arm schematic" stroke-linejoin="round" stroke-linecap="round"><g fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="3 5"><ellipse cx="180" cy="164" rx="150" ry="32"/><path d="M16 164H344 M180 12V202"/></g><polygon points="168.7,170.5 151.4,178.3 151.4,186.3 168.7,178.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="151.4,178.3 121.3,182.8 121.3,190.8 151.4,186.3" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="121.3,182.8 86.7,182.8 86.7,190.8 121.3,190.8" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="86.7,182.8 56.6,178.3 56.6,186.3 86.7,190.8" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="56.6,178.3 39.3,170.5 39.3,178.5 56.6,186.3" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="39.3,170.5 39.3,161.5 39.3,169.5 39.3,178.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="39.3,161.5 56.6,153.7 56.6,161.7 39.3,169.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="56.6,153.7 86.7,149.2 86.7,157.2 56.6,161.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="86.7,149.2 121.3,149.2 121.3,157.2 86.7,157.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="121.3,149.2 151.4,153.7 151.4,161.7 121.3,157.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="151.4,153.7 168.7,161.5 168.7,169.5 151.4,161.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="168.7,161.5 168.7,170.5 168.7,178.5 168.7,169.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="168.7,170.5 151.4,178.3 121.3,182.8 86.7,182.8 56.6,178.3 39.3,170.5 39.3,161.5 56.6,153.7 86.7,149.2 121.3,149.2 151.4,153.7 168.7,161.5" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><circle cx="160" cy="169.9" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="133" cy="179.1" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="89" cy="180.6" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="53.8" cy="173.5" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="48" cy="162.1" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="75" cy="152.9" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="119" cy="151.4" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="154.2" cy="158.5" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><polygon points="141.7,153.9 131.6,159 131.6,172 141.7,166.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="131.6,159 114.1,161.9 114.1,174.9 131.6,172" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="114.1,161.9 93.9,161.9 93.9,174.9 114.1,174.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="93.9,161.9 76.4,159 76.4,172 93.9,174.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="76.4,159 66.3,153.9 66.3,166.9 76.4,172" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="66.3,153.9 66.3,148.1 66.3,161.1 66.3,166.9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="66.3,148.1 76.4,143 76.4,156 66.3,161.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="76.4,143 93.9,140.1 93.9,153.1 76.4,156" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="93.9,140.1 114.1,140.1 114.1,153.1 93.9,153.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="114.1,140.1 131.6,143 131.6,156 114.1,153.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="131.6,143 141.7,148.1 141.7,161.1 131.6,156" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="141.7,148.1 141.7,153.9 141.7,166.9 141.7,161.1" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="141.7,153.9 131.6,159 114.1,161.9 93.9,161.9 76.4,159 66.3,153.9 66.3,148.1 76.4,143 93.9,140.1 114.1,140.1 131.6,143 141.7,148.1" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><polygon points="79,153 79,126 102,119 125,132 125,155" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M82 133 Q68 112 111 69 T167 30 Q176 13 230 59 L244 87" fill="none" stroke="var(--rim)" stroke-width="3"/><path d="M92,137 L140,42" stroke="var(--rim)" stroke-width="21" fill="none"/><path d="M92,137 L140,42" stroke="var(--ink)" stroke-width="18" fill="none"/><path d="M92,137 L140,42" stroke="var(--face)" stroke-width="12.6" fill="none"/><path d="M92,137 L140,42" stroke="currentColor" stroke-width="1" fill="none"/><path d="M143,42 L229,87" stroke="var(--rim)" stroke-width="20" fill="none"/><path d="M143,42 L229,87" stroke="var(--ink)" stroke-width="17" fill="none"/><path d="M143,42 L229,87" stroke="var(--face)" stroke-width="11.9" fill="none"/><path d="M143,42 L229,87" stroke="currentColor" stroke-width="1" fill="none"/><path d="M104,137 L152,42" stroke="var(--rim)" stroke-width="29" fill="none"/><path d="M104,137 L152,42" stroke="var(--ink)" stroke-width="26" fill="none"/><path d="M104,137 L152,42" stroke="var(--face)" stroke-width="18.2" fill="none"/><path d="M104,137 L152,42" stroke="currentColor" stroke-width="1" fill="none"/><path d="M152,42 L238,87" stroke="var(--rim)" stroke-width="24" fill="none"/><path d="M152,42 L238,87" stroke="var(--ink)" stroke-width="21" fill="none"/><path d="M152,42 L238,87" stroke="var(--face)" stroke-width="14.7" fill="none"/><path d="M152,42 L238,87" stroke="currentColor" stroke-width="1" fill="none"/><path d="M264,110 L238,87" stroke="var(--rim)" stroke-width="19" fill="none"/><path d="M264,110 L238,87" stroke="var(--ink)" stroke-width="16" fill="none"/><path d="M264,110 L238,87" stroke="var(--face)" stroke-width="11.2" fill="none"/><path d="M264,110 L238,87" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="106" cy="140" r="18" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="104" cy="137" r="18" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="104" cy="137" r="11.16" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="104" cy="137" r="4.32" fill="currentColor" stroke="none"/><circle cx="154" cy="45" r="16" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="152" cy="42" r="16" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="152" cy="42" r="9.92" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="152" cy="42" r="3.84" fill="currentColor" stroke="none"/><circle cx="240" cy="90" r="13" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="238" cy="87" r="13" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="238" cy="87" r="8.06" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="238" cy="87" r="3.12" fill="currentColor" stroke="none"/><circle cx="266" cy="113" r="9" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="264" cy="110" r="9" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="264" cy="110" r="5.58" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="264" cy="110" r="2.16" fill="currentColor" stroke="none"/><polygon points="257,116 260,121 271,146 292,150 289,145 278,141 268,115" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><polygon points="269,108 277,102 305,117 305,137 300,134 298,122" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M119,94 L128,99" stroke="var(--rim)" stroke-width="2" fill="none"/><path d="M124,84 L133,89" stroke="var(--rim)" stroke-width="2" fill="none"/><path d="M129,74 L138,79" stroke="var(--rim)" stroke-width="2" fill="none"/><path d="M134,64 L143,69" stroke="var(--rim)" stroke-width="2" fill="none"/><circle cx="178" cy="56" r="3" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="191" cy="62.7" r="3" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="204" cy="69.4" r="3" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/></svg>
+            <div class="art-top"><span>FIG. 01 · SERIAL ARM</span><span>&#9733; Recommended First</span></div>
+          </div>
+          <div class="card-copy">
+            <div class="card-title-row">
+              <h3>AR-6S</h3>
+              <span class="card-sub">Serial robotic arm · 5 axes + grip</span>
+            </div>
+            <p>Desk pick-and-place arm with $0 Day-1 laptop ArUco + YOLOv8n vision over USB serial. Scales cleanly from budget MG996R starter (derated 280 mm / 50 g) to DS3225MG (350 mm / 100 g) or closed-loop Feetech STS3215.</p>
+            <div class="print-badge" id="badge-cad-ar6s">8 STLs · <b>289.3 g</b> · 9.7h · 220×220 mm bed</div>
+            <div class="tier-strip" id="tiers-ar6s"></div>
+            <div class="card-actions">
+              <button type="button" class="btn-primary" data-action="sim" data-build="ar6s">Open Simulator</button>
+              <button type="button" data-action="cad" data-build="ar6s">Inspect 3D STLs</button>
+              <button type="button" data-action="bom" data-build="ar6s">Open Cost Sheet</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- HEX-6P Flagship Card -->
+        <article class="model-card m1" id="card-hex6p" data-build="hex6p">
+          <div class="art">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 212" role="img" aria-label="HEX-6P Rotary Stewart platform schematic" stroke-linejoin="round" stroke-linecap="round"><g fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="3 5"><ellipse cx="180" cy="164" rx="150" ry="32"/><path d="M16 164H344 M180 12V202"/></g><polygon points="304,149 242,185.5 242,195.5 304,159" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="242,185.5 118,185.5 118,195.5 242,195.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="118,185.5 56,149 56,159 118,195.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="56,149 118,112.5 118,122.5 56,159" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="118,112.5 242,112.5 242,122.5 118,122.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="242,112.5 304,149 304,159 242,122.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="304,149 242,185.5 118,185.5 56,149 118,112.5 242,112.5" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><circle cx="289" cy="149" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="234.5" cy="181.1" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="125.5" cy="181.1" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="71" cy="149" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="125.5" cy="116.9" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="234.5" cy="116.9" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><polygon points="228,149 204,163.1 156,163.1 132,149 156,134.9 204,134.9" fill="var(--ink)" stroke="currentColor" stroke-width="1.3"/><path d="M180,23 L180,166" stroke="var(--rim)" stroke-width="1" fill="none"/><polygon points="91.2,149 70,149 70,162 91.2,162" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="70,149 70,136.6 70,149.6 70,162" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="70,136.6 91.2,136.6 91.2,149.6 70,149.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="91.2,136.6 91.2,149 91.2,162 91.2,149.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="91.2,149 70,149 70,136.6 91.2,136.6" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M80.6,150.8 L65.6,127.8" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M80.6,150.8 L65.6,127.8" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M80.6,150.8 L65.6,127.8" stroke="var(--face)" stroke-width="4.2" fill="none"/><path d="M80.6,150.8 L65.6,127.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M65.6,127.8 L99.3,51.6" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M65.6,127.8 L99.3,51.6" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M65.6,127.8 L99.3,51.6" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M65.6,127.8 L99.3,51.6" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="82.6" cy="153.8" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="80.6" cy="150.8" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="80.6" cy="150.8" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="80.6" cy="150.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="67.6" cy="130.8" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="65.6" cy="127.8" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="65.6" cy="127.8" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="65.6" cy="127.8" r="0.96" fill="currentColor" stroke="none"/><circle cx="101.3" cy="54.6" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="99.3" cy="51.6" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="99.3" cy="51.6" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="99.3" cy="51.6" r="1.2" fill="currentColor" stroke="none"/><polygon points="160.8,108 139.6,108 139.6,121 160.8,121" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="139.6,108 139.6,95.7 139.6,108.7 139.6,121" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="139.6,95.7 160.8,95.7 160.8,108.7 139.6,108.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="160.8,95.7 160.8,108 160.8,121 160.8,108.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="160.8,108 139.6,108 139.6,95.7 160.8,95.7" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M150.2,109.8 L165.2,86.8" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M150.2,109.8 L165.2,86.8" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M150.2,109.8 L165.2,86.8" stroke="var(--face)" stroke-width="4.2" fill="none"/><path d="M150.2,109.8 L165.2,86.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M165.2,86.8 L119.6,40.3" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M165.2,86.8 L119.6,40.3" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M165.2,86.8 L119.6,40.3" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M165.2,86.8 L119.6,40.3" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="152.2" cy="112.8" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="150.2" cy="109.8" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="150.2" cy="109.8" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="150.2" cy="109.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="167.2" cy="89.8" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="165.2" cy="86.8" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="165.2" cy="86.8" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="165.2" cy="86.8" r="0.96" fill="currentColor" stroke="none"/><circle cx="121.6" cy="43.3" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="119.6" cy="40.3" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="119.6" cy="40.3" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="119.6" cy="40.3" r="1.2" fill="currentColor" stroke="none"/><polygon points="220.4,108 199.2,108 199.2,121 220.4,121" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="199.2,108 199.2,95.7 199.2,108.7 199.2,121" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="199.2,95.7 220.4,95.7 220.4,108.7 199.2,108.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="220.4,95.7 220.4,108 220.4,121 220.4,108.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="220.4,108 199.2,108 199.2,95.7 220.4,95.7" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M209.8,109.8 L194.8,86.8" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M209.8,109.8 L194.8,86.8" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M209.8,109.8 L194.8,86.8" stroke="var(--face)" stroke-width="4.2" fill="none"/><path d="M209.8,109.8 L194.8,86.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M194.8,86.8 L240.4,40.3" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M194.8,86.8 L240.4,40.3" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M194.8,86.8 L240.4,40.3" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M194.8,86.8 L240.4,40.3" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="211.8" cy="112.8" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="209.8" cy="109.8" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="209.8" cy="109.8" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="209.8" cy="109.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="196.8" cy="89.8" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="194.8" cy="86.8" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="194.8" cy="86.8" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="194.8" cy="86.8" r="0.96" fill="currentColor" stroke="none"/><circle cx="242.4" cy="43.3" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="240.4" cy="40.3" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="240.4" cy="40.3" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="240.4" cy="40.3" r="1.2" fill="currentColor" stroke="none"/><polygon points="290,149 268.8,149 268.8,162 290,162" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="268.8,149 268.8,136.6 268.8,149.6 268.8,162" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="268.8,136.6 290,136.6 290,149.6 268.8,149.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="290,136.6 290,149 290,162 290,149.6" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="290,149 268.8,149 268.8,136.6 290,136.6" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M279.4,150.8 L294.4,127.8" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M279.4,150.8 L294.4,127.8" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M279.4,150.8 L294.4,127.8" stroke="var(--face)" stroke-width="4.2" fill="none"/><path d="M279.4,150.8 L294.4,127.8" stroke="currentColor" stroke-width="1" fill="none"/><path d="M294.4,127.8 L260.7,51.6" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M294.4,127.8 L260.7,51.6" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M294.4,127.8 L260.7,51.6" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M294.4,127.8 L260.7,51.6" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="281.4" cy="153.8" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="279.4" cy="150.8" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="279.4" cy="150.8" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="279.4" cy="150.8" r="1.2" fill="currentColor" stroke="none"/><circle cx="296.4" cy="130.8" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="294.4" cy="127.8" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="294.4" cy="127.8" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="294.4" cy="127.8" r="0.96" fill="currentColor" stroke="none"/><circle cx="262.7" cy="54.6" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="260.7" cy="51.6" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="260.7" cy="51.6" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="260.7" cy="51.6" r="1.2" fill="currentColor" stroke="none"/><polygon points="260.2,166.5 239,166.5 239,179.5 260.2,179.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="239,166.5 239,154.2 239,167.2 239,179.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="239,154.2 260.2,154.2 260.2,167.2 239,167.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="260.2,154.2 260.2,166.5 260.2,179.5 260.2,167.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="260.2,166.5 239,166.5 239,154.2 260.2,154.2" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M249.6,168.4 L234.6,145.4" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M249.6,168.4 L234.6,145.4" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M249.6,168.4 L234.6,145.4" stroke="var(--face)" stroke-width="4.2" fill="none"/><path d="M249.6,168.4 L234.6,145.4" stroke="currentColor" stroke-width="1" fill="none"/><path d="M234.6,145.4 L200.3,85.1" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M234.6,145.4 L200.3,85.1" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M234.6,145.4 L200.3,85.1" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M234.6,145.4 L200.3,85.1" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="251.6" cy="171.4" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="249.6" cy="168.4" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="249.6" cy="168.4" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="249.6" cy="168.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="236.6" cy="148.4" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="234.6" cy="145.4" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="234.6" cy="145.4" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="234.6" cy="145.4" r="0.96" fill="currentColor" stroke="none"/><circle cx="202.3" cy="88.1" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="200.3" cy="85.1" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="200.3" cy="85.1" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="200.3" cy="85.1" r="1.2" fill="currentColor" stroke="none"/><polygon points="121,166.5 99.8,166.5 99.8,179.5 121,179.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="99.8,166.5 99.8,154.2 99.8,167.2 99.8,179.5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="99.8,154.2 121,154.2 121,167.2 99.8,167.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="121,154.2 121,166.5 121,179.5 121,167.2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="121,166.5 99.8,166.5 99.8,154.2 121,154.2" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><path d="M110.4,168.4 L125.4,145.4" stroke="var(--rim)" stroke-width="9" fill="none"/><path d="M110.4,168.4 L125.4,145.4" stroke="var(--ink)" stroke-width="6" fill="none"/><path d="M110.4,168.4 L125.4,145.4" stroke="var(--face)" stroke-width="4.2" fill="none"/><path d="M110.4,168.4 L125.4,145.4" stroke="currentColor" stroke-width="1" fill="none"/><path d="M125.4,145.4 L159.7,85.1" stroke="var(--rim)" stroke-width="7" fill="none"/><path d="M125.4,145.4 L159.7,85.1" stroke="var(--ink)" stroke-width="4" fill="none"/><path d="M125.4,145.4 L159.7,85.1" stroke="var(--face)" stroke-width="2.8" fill="none"/><path d="M125.4,145.4 L159.7,85.1" stroke="currentColor" stroke-width="1" fill="none"/><circle cx="112.4" cy="171.4" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="110.4" cy="168.4" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="110.4" cy="168.4" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="110.4" cy="168.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="127.4" cy="148.4" r="4" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="125.4" cy="145.4" r="4" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="125.4" cy="145.4" r="2.48" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="125.4" cy="145.4" r="0.96" fill="currentColor" stroke="none"/><circle cx="161.7" cy="88.1" r="5" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.4"/><circle cx="159.7" cy="85.1" r="5" fill="var(--ink)" stroke="currentColor" stroke-width="1.4"/><circle cx="159.7" cy="85.1" r="3.1" fill="var(--face)" stroke="currentColor" stroke-width="1.4"/><circle cx="159.7" cy="85.1" r="1.2" fill="currentColor" stroke="none"/><polygon points="275,49 227.5,75.3 227.5,84.3 275,58" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="227.5,75.3 132.5,75.3 132.5,84.3 227.5,84.3" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="132.5,75.3 85,49 85,58 132.5,84.3" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="85,49 132.5,22.7 132.5,31.7 85,58" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="132.5,22.7 227.5,22.7 227.5,31.7 132.5,31.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="227.5,22.7 275,49 275,58 227.5,31.7" fill="var(--ink)" stroke="var(--rim)" stroke-width="1.3"/><polygon points="275,49 227.5,75.3 132.5,75.3 85,49 132.5,22.7 227.5,22.7" fill="var(--face)" stroke="currentColor" stroke-width="1.3"/><circle cx="262" cy="49" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="221" cy="71.7" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="139" cy="71.7" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="98" cy="49" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="139" cy="26.3" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><circle cx="221" cy="26.3" r="2" fill="var(--ink)" stroke="var(--rim)" stroke-width="1"/><polygon points="228,49 204,62.3 156,62.3 132,49 156,35.7 204,35.7" fill="var(--ink)" stroke="currentColor" stroke-width="1.3"/><polygon points="214,49 197,58.4 163,58.4 146,49 163,39.6 197,39.6" fill="var(--face)" stroke="var(--rim)" stroke-width="1.3"/><path d="M165,49 L195,49" stroke="currentColor" stroke-width="1" fill="none"/><path d="M180,43 L180,55" stroke="currentColor" stroke-width="1" fill="none"/></svg>
+            <div class="art-top"><span>FIG. 02 · STEWART PLATFORM</span><span>Parallel 6-DOF</span></div>
+          </div>
+          <div class="card-copy">
+            <div class="card-title-row">
+              <h3>HEX-6P</h3>
+              <span class="card-sub">Rotary Stewart platform · 6 DOF</span>
+            </div>
+            <p>Closed-form surge, sway, heave, roll, pitch &amp; yaw motion base with ball-balancing vision. Reuses Arduino UNO R4, PCA9685, PSU, capacitor &amp; E-stop from AR-6S to cut add-on cost down to $53.93 (Low) or $164.49 (Med).</p>
+            <div class="print-badge" id="badge-cad-hex6p">6 STLs (32 parts) · <b>468.7 g</b> · 18.6h · 256×256 mm bed</div>
+            <div class="tier-strip" id="tiers-hex6p"></div>
+            <div class="card-actions">
+              <button type="button" class="btn-primary" data-action="sim" data-build="hex6p">Open Simulator</button>
+              <button type="button" data-action="cad" data-build="hex6p">Inspect 3D STLs</button>
+              <button type="button" data-action="bom" data-build="hex6p">Open Cost Sheet</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <details class="parked-box">
+        <summary>Phase 3+ Parked Builds — HEX-18 Walker, Stepper Arms (AR2 / AR4 / Moveo) &amp; Pi 5 / Jetson</summary>
+        <p class="small" style="margin-top:8px;">Parked intentionally until AR-6S or HEX-6P kinematics, wiring, and vision demos are solid on the bench.</p>
+        <div class="parked-grid" id="parkedList"></div>
+      </details>
+    </section>
+
+    <!-- SECTION 2: TIER-AWARE KINEMATICS SIMULATOR -->
+    <section id="sim">
+      <div class="row heading">
+        <div>
+          <div class="eyebrow">02 / Motion &amp; Torque Verification</div>
+          <h2>Tier-aware kinematics simulator</h2>
+        </div>
+        <div class="sim-toolbar">
+          <div class="actions" id="simBuildTabs" role="group" aria-label="Simulator build">
+            <button type="button" class="m0" data-sim-build="ar6s" aria-pressed="true">AR-6S</button>
+            <button type="button" class="m1" data-sim-build="hex6p" aria-pressed="false">HEX-6P</button>
+          </div>
+          <div class="actions" id="simTierTabs" role="group" aria-label="Cost tier limits">
+            <button type="button" data-sim-tier="low" aria-pressed="false">Low</button>
+            <button type="button" data-sim-tier="medium" aria-pressed="true">Medium</button>
+            <button type="button" data-sim-tier="high" aria-pressed="false">High</button>
+          </div>
+          <button type="button" id="simResetBtn">&#8634; Reset Pose</button>
+        </div>
+      </div>
+
+      <div class="panel sim-console m0" id="simConsole">
+        <div class="scope">
+          <div class="scope-head">
+            <span id="simViewTitle">AR-6S / ELEVATION &amp; YAW</span>
+            <span id="simTierTag">MEDIUM · DS3225MG · 350 mm / 100 g</span>
+          </div>
+          <canvas id="plot" width="1320" height="740" aria-label="Interactive tier-aware kinematics canvas"></canvas>
+          <div id="simReport" class="report" aria-live="polite"></div>
+        </div>
+        <div class="controls">
+          <div class="tier-envelope-card" id="simTierCard"></div>
+          <div id="simSliders"></div>
+          <div class="preset-row" id="simPresets"></div>
+        </div>
+      </div>
+      <p id="simLimitsNote" class="small" style="margin-top:12px;"></p>
+    </section>
+
+    <!-- SECTION 3: 3D PRINT & CAD PACK -->
+    <section id="cad">
+      <div class="row heading">
+        <div>
+          <div class="eyebrow">03 / Watertight 3D Print &amp; CAD Pack</div>
+          <h2>3D Print &amp; STL Inspector</h2>
+        </div>
+        <div class="actions" id="cadBuildTabs" role="group" aria-label="CAD build selector">
+          <button type="button" data-cad-build="ar6s" aria-pressed="true">AR-6S · 8 STLs (289.3 g)</button>
+          <button type="button" data-cad-build="hex6p" aria-pressed="false">HEX-6P · 6 STLs / 32 Parts (468.7 g)</button>
+        </div>
+      </div>
+
+      <div class="cad-grid">
+        <div class="cad-parts-list" id="cadPartsList" aria-label="Printable STL files"></div>
+        <div id="viewer3dMount"></div>
+      </div>
+
+      <div class="cad-summary-bar">
+        <div class="cad-stats" id="cadSummaryStats"></div>
+        <div class="actions" id="cadPrintSourceTabs" role="group" aria-label="OSU print cost estimator">
+          <button type="button" data-print-source="osu_club" aria-pressed="true">OSU Club ($0/g)</button>
+          <button type="button" data-print-source="own_spool" aria-pressed="false">Own Spool ($0.024/g)</button>
+          <button type="button" data-print-source="tekbots" aria-pressed="false">TekBots ($0.20/g)</button>
+        </div>
+        <div class="actions" id="cadDocLinks"></div>
+      </div>
+
+      <h3 style="margin-top:28px;">Upstream Reference CAD &amp; Libraries</h3>
+      <p class="small" style="margin-top:4px;">Study tolerances, horn spline patterns, and upstream firmware references before customizing the parametric OpenSCAD files.</p>
+      <div class="grid-3" id="referenceReposGrid"></div>
+    </section>
+
+    <!-- SECTION 4: LOW / MEDIUM / HIGH COST SHEETS -->
+    <section id="bom">
+      <div class="print-only-banner" id="printHeaderBanner">HEXAPOD.INFO · Cost Sheet Printout</div>
+
+      <div class="row heading">
+        <div>
+          <div class="eyebrow">04 / Transparent Cost Sheets &amp; BOM</div>
+          <h2>Low / Medium / High Cost Sheets</h2>
+        </div>
+        <div class="actions no-print" id="bomBuildTabs" role="group" aria-label="BOM build selector">
+          <button type="button" data-bom-build="ar6s" aria-pressed="true">AR-6S Serial Arm</button>
+          <button type="button" data-bom-build="hex6p" aria-pressed="false">HEX-6P Stewart Platform</button>
+        </div>
+      </div>
+      <p class="small">Prices checked <strong>2026-12-16</strong> in USD before shipping, tax, and import fees. <span class="est-tag">(?)</span> marks estimated or variable third-party listings.</p>
+
+      <div class="safety">
+        <strong>MANDATORY BENCH POWER SAFETY:</strong> Servos MUST run on an <strong>external 5V–6V 10A PSU</strong> wired to PCA9685 <code>V+</code> only, with <strong>common GND</strong> (PSU <code>(−)</code> &amp; Arduino <code>GND</code> tied at PCA9685), <strong>never</strong> from the Arduino <code>5V</code> pin, and protected by an inline <strong>&ge;10 A DC E-stop switch</strong> + <strong>1000 &micro;F 25 V capacitor</strong>. Measure voltage before plugging in servos and calibrate one unlinked servo at 90&deg; first.<br>
+        Firmware: <a href="firmware/arm_controller/arm_controller.ino">arm_controller.ino</a> · <a href="firmware/stewart_controller/stewart_controller.ino">stewart_controller.ino</a> · <a href="tests/test_firmware.cpp">tests/test_firmware.cpp</a>
+      </div>
+
+      <div class="tier-cards" id="bomTierCards"></div>
+
+      <div class="bom-controls no-print">
+        <div class="actions" id="bomPrintTabs" role="group" aria-label="Print source cost rate">
+          <button type="button" data-print-source="osu_club" aria-pressed="true">OSU 3D Printing Club ($0)</button>
+          <button type="button" data-print-source="own_spool" aria-pressed="false">Own Spool ($0.024/g)</button>
+          <button type="button" data-print-source="tekbots" aria-pressed="false">OSU TekBots ($0.20/g)</button>
+        </div>
+
+        <label class="toggle-pill" id="sharedElectronicsWrap">
+          <input type="checkbox" id="sharedElectronicsToggle">
+          <span>Already own AR-6S core electronics (HEX-6P add-on mode)</span>
+        </label>
+
+        <div class="actions">
+          <button type="button" id="exportCsvBtn">Export Tier CSV</button>
+          <button type="button" id="printSheetBtn">Print / Save Cost Sheet PDF</button>
+        </div>
+      </div>
+
+      <div class="tablebox">
+        <table>
+          <thead>
+            <tr>
+              <th class="no-print">Owned</th>
+              <th>Part / Source &#8599;</th>
+              <th>Role</th>
+              <th>Category</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit</th>
+              <th class="num">Line Total</th>
+            </tr>
+          </thead>
+          <tbody id="bomTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="bom-summary" id="bomSummaryFooter"></div>
+
+      <div class="bom-links-row no-print">
+        <a href="docs/bom/ar6s-cost-sheets.md">ar6s-cost-sheets.md &#8599;</a>
+        <a href="docs/bom/hex6p-cost-sheets.md">hex6p-cost-sheets.md &#8599;</a>
+        <a href="docs/bom/ar6s-bom.csv">ar6s-bom.csv &#8599;</a>
+        <a href="docs/bom/hex6p-bom.csv">hex6p-bom.csv &#8599;</a>
+        <a href="docs/research/01-bom-arduino-electronics.md">01-bom-arduino-electronics.md &#8599;</a>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ZERO-PI VISION & DUAL FIRMWARE -->
+    <section id="vision">
+      <div class="eyebrow">05 / Machine Vision &amp; Embedded Control</div>
+      <h2>Zero-Pi vision &amp; dual firmware</h2>
+      <p>Start Day-1 with the laptop and webcam you already own ($0), then graduate to standalone onboard vision when the USB cable comes off. Click a pipeline stage below:</p>
+
+      <div class="flow" id="visionFlow" role="group" aria-label="Vision to servo pipeline">
+        <button type="button" aria-pressed="true">Webcam<small>Overhead bench</small></button>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <button type="button" aria-pressed="false">OpenCV / ArUco<small>Homography &amp; track</small></button>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <button type="button" aria-pressed="false">USB Serial<small>115200 baud</small></button>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <button type="button" aria-pressed="false">Arduino / ESP32<small>IK &amp; slew limit</small></button>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <button type="button" aria-pressed="false">Servos<small>5–6V 10A PSU</small></button>
+      </div>
+      <div class="explain-box" id="visionExplain" aria-live="polite"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>AR-6S Desk Pick-and-Place</h3>
+          <p class="small"><code>python3 vision/laptop_vision_bridge.py --sim --shoulder-mm 88</code></p>
+          <p class="small" style="margin-top:8px;">Maps 4 desk ArUco markers via homography to millimeters above the Z = 88 mm shoulder axis and solves elbow-up <code>J,...</code> targets (<a href="vision/laptop_vision_bridge.py">laptop_vision_bridge.py &#8599;</a>).</p>
+          <div style="margin-top:10px;">
+            <label class="check"><input type="checkbox"><span>Print <a href="https://chev.me/arucogen/">4&times;4 (50) ArUco IDs 0–3</a> at 30 mm with &ge;5 mm white margin.</span></label>
+            <label class="check"><input type="checkbox"><span>Measure centers from base axis (BL &rarr; BR &rarr; TR &rarr; TL) and update <code>WORLD_CORNERS_MM</code>.</span></label>
+            <label class="check"><input type="checkbox"><span>Run without a serial port and confirm <code>(0, 160) mm</code> within &plusmn;2–3 mm.</span></label>
+            <label class="check"><input type="checkbox"><span>Pass <code>--shoulder-mm 88</code> and tap Space manually only after bench clearance checks.</span></label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>HEX-6P Ball-Balancing PD Loop</h3>
+          <p class="small"><code>python3 vision/stewart_ball_bridge.py --sim</code></p>
+          <p class="small" style="margin-top:8px;">Tracks an orange/yellow ping-pong ball on the top plate inside 4 ArUco corners (<code>&plusmn;50 mm</code>) with derivative-kick-protected PD leveling (<a href="vision/stewart_ball_bridge.py">stewart_ball_bridge.py &#8599;</a>).</p>
+          <p class="small" style="margin-top:10px;">Computes tilt <code>roll = clamp(Kp*y + Kd*vy)</code> and <code>pitch = clamp(-Kp*x - Kd*vx)</code> (clamped <code>&plusmn;15&deg;</code>) and streams <code>P,0,0,0,roll,pitch,0</code> to <code>stewart_controller.ino</code>.</p>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+            <strong>Standalone Upgrades (Path 2 · Untethered):</strong>
+            <p class="small" style="margin-top:6px;"><a href="https://www.dfrobot.com/product-1922.html">DFRobot HuskyLens K210 &#8599;</a> (~$34.90–$38.40 (?)) — 25–30 FPS onboard ball/tag tracking over I2C/UART.</p>
+            <p class="small" style="margin-top:4px;"><a href="https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Sense-p-5639.html">Seeed XIAO ESP32S3 Sense &#8599;</a> (~$19.90 (?)) — eye-in-hand TinyML or Wi-Fi MJPEG (protect 3.3 V pins from 5 V logic). See <a href="docs/research/02-vision-without-pi.md">02-vision-without-pi.md &#8599;</a>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="firmware-strip">
+        <div class="row" style="flex-wrap:wrap;">
+          <h3>Dual Firmware &amp; C++17 Host Verification</h3>
+          <code class="mono">g++ -std=c++17 -Wall -Wextra -Werror tests/test_firmware.cpp -o /tmp/test_firmware &amp;&amp; /tmp/test_firmware</code>
+        </div>
+        <div class="firmware-grid">
+          <div class="firmware-item">
+            <a href="firmware/arm_controller/arm_controller.ino"><strong>arm_controller.ino &#8599;</strong></a>
+            <p>6-channel PCA9685 (0x40) slew-limited joint controller. Commands: <code>J,j0..j5</code>, <code>HOME</code>, <code>STATUS</code>, <code>S</code>. Includes Low &amp; Medium pulse presets.</p>
+          </div>
+          <div class="firmware-item">
+            <a href="firmware/stewart_controller/stewart_controller.ino"><strong>stewart_controller.ino &#8599;</strong></a>
+            <p>Closed-form rotary Stewart IK solver with reach guard (<code>ERR,reach</code>). Commands: <code>P,dx,dy,dz,roll,pitch,yaw</code>, <code>J,...</code>, <code>HOME</code>, <code>STATUS</code>.</p>
+          </div>
+          <div class="firmware-item">
+            <a href="tests/test_firmware.cpp"><strong>tests/test_firmware.cpp &#8599;</strong></a>
+            <p>Compile-verified host C++17 unit test suite exercising serial parsing, IK reachability bounds, clamping, and slew stepping under <code>-Werror</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: PROGRESS, TEAM EDITING & ACCESS READINESS -->
+    <section id="progress">
+      <div class="row heading">
+        <div>
+          <div class="eyebrow">06 / Team Notebook &amp; Access Readiness</div>
+          <h2>Build progress &amp; handoff</h2>
+        </div>
+        <small id="progressSourceStamp" class="mono" style="color:var(--success);"></small>
+      </div>
+
+      <div class="active-banner">
+        <div>
+          <small class="mono" style="color:var(--success);display:block;">CURRENT ACTIVE STEP</small>
+          <strong id="activeStepText">Loading...</strong>
+        </div>
+        <div class="mono small" id="selectedSummaryPill"></div>
+      </div>
+
+      <div class="phases-grid" id="phasesGrid"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Build Log &amp; Parts Tracker</h3>
+          <div class="log-list" id="buildLogList"></div>
+          <div class="parts-list" id="partsTrackerList"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Team Access &amp; Editing</h3>
+          <div class="roles-box">
+            <div><strong>Taedyn</strong> (<code>@LegionsEnd</code>) · OSU student, repo collaborator / future owner, 3D prints, wiring &amp; milestone PRs.</div>
+            <div><strong>JC</strong> (<code>@JCisIT</code>) · Mentor / maintainer, CI &amp; Pages automation, BOM/code review.</div>
+            <div><strong>Kasper</strong> · Public progress observer &amp; bench repeatability notes (no repo write needed).</div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="progressOpenEditorBtn" style="border-color:var(--info);color:var(--info);">&#9998; Open Team Edit Mode</button>
+            <a class="btn" href="https://github.com/JCisIT/hexapod-lab-preview/edit/main/progress.json" target="_blank" rel="noopener noreferrer">Edit progress.json on GitHub &#8599;</a>
+          </div>
+          <div class="bom-links-row" style="margin-top:10px;">
+            <a href="CONTRIBUTING.md">CONTRIBUTING.md &#8599;</a>
+            <a href="docs/access-and-editing.md">docs/access-and-editing.md &#8599;</a>
+            <a href="https://github.com/settings/education/benefits" target="_blank" rel="noopener noreferrer">GitHub Student Pack &#8599;</a>
+          </div>
+
+          <h4 style="margin-top:16px;font-size:14px;">Access Readiness Checklist (synced with <code>progress.json</code>)</h4>
+          <div class="access-checklist" id="accessChecklistGrid"></div>
+
+          <h4 style="margin-top:14px;font-size:14px;">Proposed Google Drive Folders (<code>Hexapod.info</code>)</h4>
+          <div class="drive-grid">
+            <div class="drive-item"><strong>01-CAD-STLs</strong>Source CAD, print versions &amp; license notes</div>
+            <div class="drive-item"><strong>02-BOM-Receipts</strong>Orders &amp; receipts (keep off GitHub)</div>
+            <div class="drive-item"><strong>03-Wiring-Code</strong>Wiring photos, DMM logs &amp; firmware notes</div>
+            <div class="drive-item"><strong>04-Build-Photos-Videos</strong>Demo clips &amp; Kasper's test notes</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="row" style="flex-wrap:wrap;">
+      <span>HEXAPOD.INFO · OSU ROBOTICS LAB · AR-6S &amp; HEX-6P</span>
+      <div class="actions">
+        <a href="README.md">README &#8599;</a>
+        <a href="inline-model-preview.html">Compact Comparison &#8599;</a>
+        <a href="data/builds.json">builds.json &#8599;</a>
+        <a href="progress.json">progress.json &#8599;</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="assets/fallback-data.js"></script>
+  <script src="assets/viewer3d.js"></script>
+  <script src="assets/editor.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

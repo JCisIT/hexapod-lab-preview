@@ -1,0 +1,44 @@
+name: BOM or CAD Change
+description: Propose a parts substitution, cost tier update, STL modification, or print manifest change
+title: "[BOM/CAD] "
+labels:
+  - bom-cad
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form before ordering substituted servos/supplies or modifying printable CAD/STLs. Remember to keep `data/builds.json`, `cad/*/PRINT_MANIFEST.json`, and `scripts/sync_data.py` in sync.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Change Area
+      options:
+        - BOM / Parts Substitution
+        - AR-6S CAD / STL
+        - HEX-6P CAD / STL
+        - Electronics / Power / Wiring
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed Change & Reason
+      placeholder: "Describe the part/STL change, dimensions, clearances, servo torque margin, or supplier link."
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification Plan
+      description: How will we verify fit, torque margin, or STL geometry?
+      placeholder: "e.g. Re-weigh printed links, check 2x stall margin at 5 V, run python3 cad/verify_stls.py"
+    validations:
+      required: true
+  - type: checkboxes
+    id: sync_checks
+    attributes:
+      label: Repo Sync Checklist
+      options:
+        - label: Update data/builds.json and/or cad/*/PRINT_MANIFEST.json if specs changed
+        - label: Run python3 scripts/sync_data.py and python3 cad/verify_stls.py
+        - label: Keep personal receipts/orders out of git (store in private Google Drive 02-BOM-Receipts)

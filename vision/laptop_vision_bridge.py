@@ -5,6 +5,8 @@ import sys
 import time
 
 # Replace with measured marker centers in ID order. +X right, +Y forward.
+# CAD-matched AR-6S default bench geometry uses --shoulder-mm 88 (matching
+# cad/ar6s/02_turret_shoulder_yoke.stl).
 WORLD_CORNERS_MM = [(-100, 80), (100, 80), (100, 240), (-100, 240)]
 LIMITS = [(20, 160), (30, 150), (20, 160), (20, 160), (20, 160), (40, 120)]
 
@@ -134,7 +136,11 @@ def main():
     parser.add_argument("--pixels", action="store_true", help="preview pixels without ArUco")
     parser.add_argument("--yolo", action="store_true", help="optional Ultralytics detector instead of HSV")
     parser.add_argument("--camera", type=int, default=0)
-    parser.add_argument("--shoulder-mm", type=float, help="measured shoulder axis above desk")
+    parser.add_argument(
+        "--shoulder-mm",
+        type=float,
+        help="measured shoulder axis above desk (CAD default: --shoulder-mm 88, matching cad/ar6s/02_turret_shoulder_yoke.stl)",
+    )
     parser.add_argument("--port", help="enable manual Space sends, e.g. /dev/ttyACM0")
     args = parser.parse_args()
     if args.port and (args.sim or args.pixels or args.shoulder_mm is None):

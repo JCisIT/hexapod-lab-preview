@@ -1,19 +1,73 @@
 {
   "updated": "2026-12-16",
-  "activeStep": "Pick AR-6S, HEX-6P, or HEX-18 & verify GitHub handle",
+  "selectedBuild": "ar6s",
+  "selectedTier": "medium",
+  "activeStep": "Compare AR-6S vs HEX-6P across Low/Med/High tiers & confirm LegionsEnd repo invite",
   "milestones": [
-    {"phase": 0, "title": "Choose the build", "status": "doing", "percent": 0, "note": "Compare the three simulations and confirm Taedyn’s username."},
-    {"phase": 1, "title": "First motion", "status": "todo", "percent": 0, "note": "Check CAD fit, measure the supply and calibrate one unloaded joint."},
-    {"phase": 2, "title": "Coordinated motion", "status": "todo", "percent": 0, "note": "Test a pose or tripod cycle and record measured limits."},
-    {"phase": 3, "title": "Vision demo", "status": "todo", "percent": 0, "note": "Validate a target with a ruler and share a demo with JC and Kasper."}
+    {
+      "phase": 0,
+      "title": "Choose the build",
+      "status": "doing",
+      "percent": 0,
+      "note": "Compare AR-6S and HEX-6P in the simulator and cost sheets, then confirm LegionsEnd collaborator access."
+    },
+    {
+      "phase": 1,
+      "title": "First motion",
+      "status": "todo",
+      "percent": 0,
+      "note": "Check CAD fit, measure the supply and calibrate one unloaded joint."
+    },
+    {
+      "phase": 2,
+      "title": "Coordinated motion",
+      "status": "todo",
+      "percent": 0,
+      "note": "Test a pose or tripod cycle and record measured limits."
+    },
+    {
+      "phase": 3,
+      "title": "Vision demo",
+      "status": "todo",
+      "percent": 0,
+      "note": "Validate a target with a ruler and share a demo with JC and Kasper."
+    }
   ],
   "log": [
-    {"date": "2026-12-16", "text": "Three candidate designs and a laptop vision path are ready for Taedyn at OSU to compare."},
-    {"date": "2026-12-16", "text": "Kasper’s test notes are open. First prompt — which motion was hardest to repeat? No bench results yet."}
+    {
+      "date": "2026-12-16",
+      "text": "Three candidate designs and a laptop vision path are ready for Taedyn at OSU to compare."
+    },
+    {
+      "date": "2026-12-16",
+      "text": "Kasper’s test notes are open. First prompt — which motion was hardest to repeat? No bench results yet."
+    },
+    {
+      "date": "2026-12-16",
+      "author": "JC",
+      "text": "Upgraded lab to 2 flagship builds (AR-6S & HEX-6P) with Low/Med/High cost sheets, 14 watertight STLs, dual C++-verified firmware, laptop vision bridges, and Team Edit Studio."
+    }
   ],
   "parts": [
-    {"name": "Controller and PWM driver", "status": "Proposed"},
-    {"name": "External servo supply", "status": "Verify before use"},
-    {"name": "Servos and frame", "status": "Awaiting model choice"}
-  ]
+    {
+      "name": "Controller and PWM driver",
+      "status": "Proposed"
+    },
+    {
+      "name": "External servo supply",
+      "status": "Verify before use"
+    },
+    {
+      "name": "Servos and frame",
+      "status": "Awaiting model choice"
+    }
+  ],
+  "accessChecklist": {
+    "githubUsernameConfirmed": true,
+    "collaboratorInvited": false,
+    "studentPackApplied": false,
+    "branchProtectionSet": false,
+    "customDomainDns": false,
+    "driveFoldersCreated": false
+  }
 }

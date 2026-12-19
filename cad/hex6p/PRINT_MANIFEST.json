@@ -1,0 +1,139 @@
+{
+  "build": "hex6p",
+  "name": "HEX-6P Rotary Stewart Platform",
+  "scadFile": "cad/hex6p/hex6p_parametric.scad",
+  "assemblyGuide": "cad/hex6p/ASSEMBLY.md",
+  "bedMinMm": [
+    256,
+    256
+  ],
+  "slicer": {
+    "layerMm": 0.2,
+    "walls": 4,
+    "infillPct": 25,
+    "material": "PLA+ or PETG"
+  },
+  "totals": {
+    "uniqueFiles": 6,
+    "totalPrintedParts": 32,
+    "totalMassG": 468.7,
+    "totalVolumeCm3": 726.52,
+    "totalPrintMinutes": 1114
+  },
+  "parts": [
+    {
+      "id": "01_base_hex_plate",
+      "name": "Hexagonal Base Plate",
+      "file": "cad/hex6p/01_base_hex_plate.stl",
+      "printQty": 1,
+      "triangles": 2128,
+      "bboxMm": [
+        239.02,
+        276.0,
+        8.0
+      ],
+      "volumeCm3": 359.52,
+      "massEachG": 209.8,
+      "massTotalG": 209.8,
+      "printMinutesEach": 367,
+      "printMinutesTotal": 367,
+      "manifold": true,
+      "notes": "R_circum 138 mm (239 mm flat-to-flat, 8 mm thick), 6x servo bracket bolt clusters (horn at R=125 mm, 60*i+-18 deg), \u00d874 mm center cutout, 6x M4 foot holes, UNO/PCA9685 pattern."
+    },
+    {
+      "id": "02_top_motion_plate",
+      "name": "Hexagonal Top Motion Plate",
+      "file": "cad/hex6p/02_top_motion_plate.stl",
+      "printQty": 1,
+      "triangles": 1272,
+      "bboxMm": [
+        183.59,
+        200.0,
+        10.0
+      ],
+      "volumeCm3": 152.02,
+      "massEachG": 103.5,
+      "massTotalG": 103.5,
+      "printMinutesEach": 183,
+      "printMinutesTotal": 183,
+      "manifold": true,
+      "notes": "R_circum 100 mm, 6 mm deck + 4 mm ball-retaining lip rim, 6x M3 clevis anchors at R=90 mm (60*i-+18 deg), 20x20 mm BNO085 IMU pattern, weight cutouts."
+    },
+    {
+      "id": "03_servo_mount_bracket",
+      "name": "Rotary Servo Mount Bracket",
+      "file": "cad/hex6p/03_servo_mount_bracket.stl",
+      "printQty": 6,
+      "triangles": 520,
+      "bboxMm": [
+        54.0,
+        28.0,
+        46.0
+      ],
+      "volumeCm3": 23.01,
+      "massEachG": 16.5,
+      "massTotalG": 99.0,
+      "printMinutesEach": 47,
+      "printMinutesTotal": 282,
+      "manifold": true,
+      "notes": "54x28x46 mm gusseted bracket, 40.5x20.5 mm DS3218/MG996R bay, 4x M3 flange holes, 2x M3 base feet."
+    },
+    {
+      "id": "04_servo_horn_25mm",
+      "name": "Reinforced 25 mm Servo Horn",
+      "file": "cad/hex6p/04_servo_horn_25mm.stl",
+      "printQty": 6,
+      "triangles": 612,
+      "bboxMm": [
+        38.0,
+        14.0,
+        6.0
+      ],
+      "volumeCm3": 2.42,
+      "massEachG": 2.4,
+      "massTotalG": 14.4,
+      "printMinutesEach": 8,
+      "printMinutesTotal": 48,
+      "manifold": true,
+      "notes": "Exact 25.0 mm C-to-C horn (14x6 mm), \u00d86.0 mm spline collar, 4x M2.5 tie-down holes, \u00d83.2 mm M3 ball-link pin bore."
+    },
+    {
+      "id": "05_rod_end_clevis_spacer",
+      "name": "Rod-End Clevis Standoff Spacer",
+      "file": "cad/hex6p/05_rod_end_clevis_spacer.stl",
+      "printQty": 12,
+      "triangles": 208,
+      "bboxMm": [
+        10.0,
+        10.0,
+        8.0
+      ],
+      "volumeCm3": 0.56,
+      "massEachG": 0.6,
+      "massTotalG": 7.2,
+      "printMinutesEach": 8,
+      "printMinutesTotal": 96,
+      "manifold": true,
+      "notes": "\u00d810.0 mm OD, \u00d83.3 mm M3 bore, 8.0 mm tall standoff giving +-25 deg rod-end articulation clearance."
+    },
+    {
+      "id": "06_base_leg_foot",
+      "name": "Hex Base Riser Foot",
+      "file": "cad/hex6p/06_base_leg_foot.stl",
+      "printQty": 6,
+      "triangles": 384,
+      "bboxMm": [
+        24.0,
+        24.0,
+        32.0
+      ],
+      "volumeCm3": 9.28,
+      "massEachG": 5.8,
+      "massTotalG": 34.8,
+      "printMinutesEach": 23,
+      "printMinutesTotal": 138,
+      "manifold": true,
+      "notes": "32.0 mm tall tapered riser (\u00d824 mm base to \u00d816 mm top), \u00d84.2 mm center M4 bore for under-plate electronics clearance."
+    }
+  ]
+}

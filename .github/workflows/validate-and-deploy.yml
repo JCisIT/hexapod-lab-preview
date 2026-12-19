@@ -1,0 +1,98 @@
+name: Validate and Deploy Hexapod.info
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate JSON, CAD, Firmware, Vision, and JS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate JSON files
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          files = [
+              "progress.json",
+              "data/builds.json",
+              "cad/ar6s/PRINT_MANIFEST.json",
+              "cad/hex6p/PRINT_MANIFEST.json",
+          ]
+          for rel in files:
+              path = Path(rel)
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"OK JSON: {rel}")
+          PY
+
+      - name: Check generated data sync
+        run: python3 scripts/sync_data.py --check
+
+      - name: Verify STL geometry and manifests
+        run: python3 cad/verify_stls.py
+
+      - name: Build and run firmware kinematics & protocol tests
+        run: g++ -std=c++17 -Wall -Wextra -Werror tests/test_firmware.cpp -o /tmp/test_firmware && /tmp/test_firmware
+
+      - name: Run hardware-free vision bridge simulations
+        run: |
+          python3 vision/laptop_vision_bridge.py --sim --shoulder-mm 88
+          python3 vision/stewart_ball_bridge.py --sim
+
+      - name: Syntax-check frontend JavaScript modules
+        run: node --check assets/app.js assets/viewer3d.js assets/editor.js assets/fallback-data.js
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site root artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

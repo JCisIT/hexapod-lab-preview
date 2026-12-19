@@ -1,0 +1,59 @@
+name: Bench Test Note (Kasper / Team)
+description: Record repeatability, jitter, clearance, or ruler accuracy observations from a bench session
+title: "[Bench Test] "
+labels:
+  - bench-test
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Log what happened when testing hardware on the desk. Honest failure notes (buzzing, binding, power droop, repeatability drift) are just as valuable as demos.
+  - type: dropdown
+    id: reporter
+    attributes:
+      label: Observer / Author
+      options:
+        - Kasper
+        - Taedyn
+        - JC
+    validations:
+      required: true
+  - type: dropdown
+    id: machine
+    attributes:
+      label: Hardware Setup
+      options:
+        - AR-6S
+        - HEX-6P
+        - Single servo bench rig
+    validations:
+      required: true
+  - type: input
+    id: test_date
+    attributes:
+      label: Session Date (YYYY-MM-DD)
+      placeholder: "2026-12-17"
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What Happened? (Repeatability, Motion, Limits)
+      description: Answer Kasper's prompt or describe the test move (e.g., ruler mark accuracy, hardest motion to repeat, stalled/buzzing joint).
+      placeholder: "Which motion was hardest to repeat? Did the horn slip or supply voltage dip?"
+    validations:
+      required: true
+  - type: input
+    id: supply_notes
+    attributes:
+      label: Supply Voltage & Wiring Notes
+      placeholder: "e.g. 5.08 V measured at PCA9685 V+ terminal, 1000 uF cap installed, cutoff switch tested"
+  - type: checkboxes
+    id: safety_ok
+    attributes:
+      label: Safety Verification
+      options:
+        - label: External 5V-6V 10A PSU used (never Arduino 5V pin)
+          required: true
+        - label: Physical cutoff switch accessible and tested
+          required: true
