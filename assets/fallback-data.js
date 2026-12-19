@@ -66,9 +66,9 @@ window.__HEXAPOD_FALLBACK__ = {
     ],
     "accessChecklist": {
       "githubUsernameConfirmed": true,
-      "collaboratorInvited": false,
+      "collaboratorInvited": true,
       "studentPackApplied": false,
-      "branchProtectionSet": false,
+      "branchProtectionSet": true,
       "customDomainDns": false,
       "driveFoldersCreated": false
     }
