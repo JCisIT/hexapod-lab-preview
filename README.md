@@ -114,7 +114,8 @@ node --check assets/app.js assets/viewer3d.js assets/editor.js assets/fallback-d
 ```
 
 - **Team Edit Mode (`assets/editor.js`):** Open **✎ Team Edit Mode** in [`index.html`](index.html) (or navigate to `#edit`) to update `selectedBuild`, `selectedTier`, `activeStep`, milestone progress, dated author-tagged build logs (`Taedyn`, `JC`, `Kasper`), parts status, and `accessChecklist`, then export JSON, edit on GitHub.com / `github.dev`, or open a Pull Request via fine-grained PAT.
-- **Printable Quickstart & Agent Sync:**
+- **Printable Quickstart, Starter Pack & Agent Sync:**
+  - **All-in-One Starter Pack (`.zip`):** [`dist/Taedyn-Hexapod-Starter-Pack.zip`](dist/Taedyn-Hexapod-Starter-Pack.zip) *(rebuilt via `python3 scripts/package_starter_pack.py`)* — PDF quickstart, agent prompt, `AGENT_SYNC.md`, `north-star.md`, all 14 STLs + `.scad` + `ASSEMBLY.md`, Low/Med/High BOMs, dual firmware & vision bridges.
   - **2-Page Printable Guide for Taedyn:** [`docs/Taedyn-Hexapod-Quickstart.pdf`](docs/Taedyn-Hexapod-Quickstart.pdf) (or print directly from [`docs/taedyn-quickstart.html`](docs/taedyn-quickstart.html))
   - **Drop-In Prompt for Taedyn's AI Agent:** [`docs/taedyn-agent-prompt.md`](docs/taedyn-agent-prompt.md)
   - **Agent-to-Agent Protocol & Handoffs:** [`AGENT_SYNC.md`](AGENT_SYNC.md) · [`docs/handoffs/`](docs/handoffs/README.md) · [`docs/north-star.md`](docs/north-star.md)
