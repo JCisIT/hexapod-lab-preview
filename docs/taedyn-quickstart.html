@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hexapod.info · Taedyn's Printable Lab Quickstart</title>
+<style>
+  @page {
+    size: letter portrait;
+    margin: 0.35in 0.46in;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 9.8pt/1.36 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: #0f172a;
+    background: #ffffff;
+  }
+  .page {
+    max-width: 7.46in;
+    margin: 0 auto;
+  }
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+  }
+  .brand {
+    font: 800 17pt/1.05 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    letter-spacing: -0.02em;
+  }
+  .brand span { color: #0284c7; }
+  .meta {
+    text-align: right;
+    font: 600 8.5pt/1.35 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    color: #475569;
+  }
+  h2 {
+    margin: 10px 0 5px;
+    font: 700 11pt/1.2 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #0369a1;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 2px;
+  }
+  h3 { margin: 0 0 4px; font-size: 10.5pt; color: #0f172a; }
+  p { margin: 0 0 7px; color: #1e293b; }
+  code {
+    font: 600 8.8pt ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  .lead-box {
+    background: #f0f9ff;
+    border: 1px solid #7dd3fc;
+    border-left: 4px solid #0284c7;
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+  .lead-box strong { color: #0c4a6e; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .card {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 9px 11px;
+    background: #f8fafc;
+  }
+  .card.amber { border-top: 3px solid #d97706; }
+  .card.cyan { border-top: 3px solid #0284c7; }
+  .card .tag {
+    font: 700 8pt ui-monospace, Consolas, monospace;
+    text-transform: uppercase;
+    color: #475569;
+  }
+  .card .title {
+    font: 800 13pt ui-monospace, Consolas, monospace;
+    margin: 2px 0 4px;
+  }
+  .card.amber .title { color: #b45309; }
+  .card.cyan .title { color: #0369a1; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 6px 0 8px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 3.5px 5.5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font: 700 8pt ui-monospace, Consolas, monospace;
+    text-transform: uppercase;
+    color: #334155;
+  }
+  td.num, th.num {
+    text-align: right;
+    font-family: ui-monospace, Consolas, monospace;
+    white-space: nowrap;
+  }
+  .safety {
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    border-left: 5px solid #dc2626;
+    border-radius: 6px;
+    padding: 8px 11px;
+    margin: 8px 0;
+  }
+  .safety h3 {
+    color: #b91c1c;
+    font: 800 9.5pt ui-monospace, Consolas, monospace;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .safety ul, .checklist {
+    margin: 0;
+    padding-left: 16px;
+  }
+  .safety li, .checklist li {
+    margin-bottom: 2px;
+    font-size: 8.7pt;
+  }
+  .q-list {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    font-size: 9.5pt;
+  }
+  .q-list li { margin-bottom: 3px; }
+  .sync-box {
+    border: 1px solid #94a3b8;
+    border-left: 4px solid #0f766e;
+    background: #f0fdfa;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin: 6px 0;
+    font-size: 9pt;
+  }
+  .sync-box h3 { color: #115e59; }
+  pre {
+    margin: 5px 0 0;
+    padding: 7px 9px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 5px;
+    font: 8pt/1.4 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    white-space: pre-wrap;
+  }
+  .foot {
+    margin-top: 6px;
+    padding-top: 4px;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    font: 600 8pt ui-monospace, Consolas, monospace;
+    color: #64748b;
+  }
+  .no-print {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 9.5pt;
+  }
+  .no-print button {
+    background: #38bdf8;
+    color: #0f172a;
+    border: 0;
+    border-radius: 5px;
+    padding: 6px 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media print {
+    .no-print { display: none; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="no-print">
+  <span><strong>Hexapod.info · Printable Quickstart</strong> (2-page US Letter PDF / Print Edition)</span>
+  <button onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <header>
+    <div>
+      <div class="brand">HEXAPOD<span>.INFO</span> · TAEDYN'S LAB</div>
+      <div style="font-size:9.5pt;color:#475569;margin-top:2px;">OSU Electrical Engineering Robotics Workbench · Quickstart &amp; Build Sheet</div>
+    </div>
+    <div class="meta">
+      Live Lab: jcisit.github.io/hexapod-lab-preview/<br>
+      Repo: JCisIT/hexapod-lab-preview → LegionsEnd/hexapod-info
+    </div>
+  </header>
+
+  <div class="lead-box">
+    <strong>You are Lead Engineer.</strong> JC is your sponsor/client (funds parts, asks "show me it works"), Kasper is your test operator (tries to break demos &amp; logs repeatability), and AI agents are your junior staff. <strong>Rule #1:</strong> Everything on the site starts as <code>simulated</code> — your real bench measurements (multimeter, oscilloscope, calipers, PCB bring-up) flip it to <code>measured</code>. If you can't defend it at a whiteboard, it doesn't go under your name.
+  </div>
+
+  <h2>1. Three Calls to Make First (Before Ordering Anything)</h2>
+  <ol class="q-list">
+    <li><strong>Which part of EE excites you most right now?</strong> Power/PCBs, embedded C++, mechanical CAD, or closed-loop controls?</li>
+    <li><strong>What do you want to demo by next fall</strong> (for internship applications and your GitHub portfolio)?</li>
+    <li><strong>Where should JC and AI agents help, and where should we stay hands-off</strong> so the work is unmistakably yours?</li>
+  </ol>
+
+  <h2>2. Two Build-Ready Designs (Low / Medium / High Cost Sheets)</h2>
+  <div class="grid-2">
+    <div class="card amber">
+      <div class="tag">01 · Recommended First Build</div>
+      <div class="title">AR-6S Serial Arm</div>
+      <p style="font-size:8.8pt;margin-bottom:5px;">5 positioning axes + parallel gripper. Fastest route to <strong>$0 laptop webcam</strong> pick-and-place between two ruler marks. Electronics reuse directly on HEX-6P.</p>
+      <div style="font:600 8.3pt ui-monospace,Consolas,monospace;color:#334155;">
+        • Low: <strong>$116.95 (?)</strong> — 280 mm / 50 g (MG996R)<br>
+        • Med ★: <strong>$192.29 (?)</strong> — 350 mm / 100 g (DS3225, 2.41×)<br>
+        • High: <strong>$226.19 (?)</strong> — 380 mm / 250 g (STS3215 bus)<br>
+        • 3D Print: <strong>8 STLs · 289.3 g · 9.7 hr</strong> (220×220 bed)
+      </div>
+    </div>
+    <div class="card cyan">
+      <div class="tag">02 · Parallel 6-DOF Controls Build</div>
+      <div class="title">HEX-6P Stewart Platform</div>
+      <p style="font-size:8.8pt;margin-bottom:5px;">6 matched rotary servos + ball-joint rods. Ideal for closed-loop IMU self-leveling, step-response plots, and overhead webcam ping-pong ball balancing.</p>
+      <div style="font:600 8.3pt ui-monospace,Consolas,monospace;color:#334155;">
+        • Low: <strong>$126.41 (?)</strong> <em>($53.93 add-on w/ AR-6S)</em><br>
+        • Med ★: <strong>$251.03 (?)</strong> <em>($164.49 add-on + BNO085 IMU)</em><br>
+        • High: <strong>$357.38 (?)</strong> <em>(STS3215 + HuskyLens + Plates)</em><br>
+        • 3D Print: <strong>6 STLs / 32 parts · 468.7 g · 18.6 hr</strong>
+      </div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>OSU 3D Printing Option</th>
+        <th class="num">Rate</th>
+        <th class="num">AR-6S (289.3 g)</th>
+        <th class="num">HEX-6P Full (468.7 g)</th>
+        <th>Recommended Slicer Settings</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>OSU 3D Printing Club</strong> (CoE)</td>
+        <td class="num">$0.00/g</td>
+        <td class="num"><strong>$0.00</strong></td>
+        <td class="num"><strong>$0.00</strong></td>
+        <td rowspan="3"><strong>0.20 mm</strong> layer · <strong>4 walls</strong> (1.6 mm) · <strong>25% gyroid</strong> infill · PLA+ or PETG.<br>AR-6S fits 220×220 mm bed. HEX-6P base plate (239×276 mm) prints diagonally on 256×256 or flat on 280×280.</td>
+      </tr>
+      <tr>
+        <td><strong>Personal PLA+/PETG Spool</strong></td>
+        <td class="num">$0.024/g</td>
+        <td class="num">$6.94</td>
+        <td class="num">$11.25</td>
+      </tr>
+      <tr>
+        <td><strong>OSU TekBots Shop</strong> (KEC 1110)</td>
+        <td class="num">$0.200/g</td>
+        <td class="num">$57.86</td>
+        <td class="num">$93.74</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="safety">
+    <h3>Mandatory Bench Power &amp; Safety Rules (Read Before First Power-On)</h3>
+    <ul>
+      <li><strong>NEVER power servos from the Arduino 5V pin.</strong> Use an external <strong>5V–6V 10A PSU</strong> wired strictly to PCA9685 <code>V+</code>.</li>
+      <li><strong>Common ground only — never bridge <code>VCC</code> and <code>V+</code>.</strong> Tie Arduino <code>GND</code> → PCA9685 <code>GND</code> header and PSU <code>(−)</code> → PCA9685 power terminal <code>GND</code> using <code>≥18 AWG</code> leads.</li>
+      <li><strong>Measure PSU voltage &amp; polarity with a multimeter first</strong> (≤6.8 V max for hobby servos). Wire a <strong>≥10A DC E-stop switch</strong> inline on <code>V+</code> and a <strong>1000 µF 25V capacitor</strong> across <code>V+</code>/<code>GND</code> (stripe to GND).</li>
+      <li><strong>Upload with motor power OFF.</strong> Test <strong>one unlinked servo at a time</strong> centered at <code>90°</code> (<code>1500 µs</code>) before bolting horns. Flip the physical E-stop immediately on buzzing, binding, or heat.</li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <span>HEXAPOD.INFO · PAGE 1 OF 2</span>
+    <span>Prices checked 2026-12-16 USD (?) · Re-verify cart before ordering</span>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page page-break">
+  <header>
+    <div>
+      <div class="brand">HEXAPOD<span>.INFO</span> · WORKFLOW &amp; AGENT SYNC</div>
+      <div style="font-size:9.5pt;color:#475569;margin-top:2px;">Day-1 Setup, OSU Perks, EE Portfolio Path &amp; Multi-Agent Collaboration</div>
+    </div>
+    <div class="meta">
+      GitHub Handle: @LegionsEnd<br>
+      Protocol: AGENT_SYNC.md
+    </div>
+  </header>
+
+  <h2>3. Day-1 Getting Started Checklist</h2>
+  <ol class="checklist">
+    <li><strong>Claim free OSU student perks:</strong> Add &amp; verify <code>@oregonstate.edu</code> on GitHub (<code>LegionsEnd</code>), then apply at <code>github.com/settings/education/benefits</code> (free GitHub Pro, Copilot Student, Codespaces, JetBrains, $100 Azure, free domain). Grab free student CAD at Onshape Education or Autodesk Fusion.</li>
+    <li><strong>Inspect the live workbench:</strong> Open <code>https://jcisit.github.io/hexapod-lab-preview/</code> — play with the Kinematics Simulator, orbit all 14 watertight STLs in the 3D viewer, and compare Low / Medium / High BOMs.</li>
+    <li><strong>Test zero-hardware code on your laptop ($0):</strong>
+      <pre>python3 vision/laptop_vision_bridge.py --sim --shoulder-mm 88
+python3 vision/stewart_ball_bridge.py --sim
+g++ -std=c++17 -Wall -Wextra -Werror tests/test_firmware.cpp -o /tmp/test_fw && /tmp/test_fw</pre>
+    </li>
+    <li><strong>Measure before trusting (EE Lab #1):</strong> Once parts arrive, log real PSU rail droop on an oscilloscope, measure actual shoulder stall current vs. the datasheet, and weigh printed links to verify the <code>2.41×</code> calculation.</li>
+    <li><strong>Log progress in 30 seconds:</strong> Click <strong>"✎ Team Edit Mode"</strong> on the website (or edit <code>progress.json</code> on GitHub / <code>github.dev</code>) after any real bench test or Kasper demo.</li>
+  </ol>
+
+  <h2>4. How Your AI Agent &amp; JC's AI Agent Communicate</h2>
+  <div class="sync-box">
+    <h3>GitHub-Native Agent Handoff Protocol (<code>AGENT_SYNC.md</code>)</h3>
+    <p style="margin-bottom:5px;">Paste the drop-in prompt from <code>docs/taedyn-agent-prompt.md</code> into your AI agent (Instinct, Claude, Codex, Copilot, Cursor, etc.). Both agents use this GitHub repo as a clean, auditable message bus:</p>
+    <ul style="margin:0;padding-left:16px;">
+      <li><strong>Structured Handoffs (<code>docs/handoffs/</code>):</strong> Drop a short note like <code>2026-12-20-taedyn-psu-check.md</code> with frontmatter (<code>from: taedyn-agent</code>, <code>to: jc-agent</code>, <code>status: needs-parts | needs-review | blocked</code>). JC's agent reads it on its next run and replies via PR or handoff note.</li>
+      <li><strong>Clean Branch Separation:</strong> Your agent works on <code>taedyn/*</code> branches; JC's agent works on <code>jc/*</code> branches. Neither overwrites <code>main</code> without human approval.</li>
+      <li><strong>Automated Safety Gate:</strong> Every PR runs GitHub Actions CI verifying JSON, offline sync, all 14 STL meshes, both Arduino sketches under C++17 <code>-Werror</code>, and both Python vision sims.</li>
+    </ul>
+  </div>
+
+  <h2>5. Turning This Into a Standout EE Internship Portfolio</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Term</th>
+        <th>Bench Milestone</th>
+        <th>Real EE Evidence for Recruiters</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Winter Break</strong></td>
+        <td>AR-6S printed, wired &amp; first joint motion</td>
+        <td>Build photos, multimeter/rail log, first verified <code>measured</code> number</td>
+      </tr>
+      <tr>
+        <td><strong>Winter Term</strong></td>
+        <td>Power &amp; stall-current lab; <strong>KiCad PCB v1</strong></td>
+        <td>Oscilloscope droop captures + custom servo power/current-sense PCB</td>
+      </tr>
+      <tr>
+        <td><strong>Spring Term</strong></td>
+        <td>PCB v1 bring-up + webcam pick-and-place</td>
+        <td>Board bring-up bug log + repeatable ruler demo tested by Kasper</td>
+      </tr>
+      <tr>
+        <td><strong>Summer</strong></td>
+        <td>HEX-6P closed-loop IMU ball balancing</td>
+        <td>PID step-response plots, tuning write-up, 2-minute portfolio video</td>
+      </tr>
+      <tr>
+        <td><strong>Fall</strong></td>
+        <td>Internship applications</td>
+        <td>Pinned <code>LegionsEnd/hexapod-info</code> repo + live site + interview defense</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6. Quick Reference — Key Repo Files</h2>
+  <div class="grid-2" style="margin-bottom:0;">
+    <div class="card">
+      <h3>Hardware, CAD &amp; Cost Sheets</h3>
+      <p style="font-size:8.6pt;margin:0;line-height:1.5;">
+        • <code>docs/bom/ar6s-cost-sheets.md</code> &amp; <code>.csv</code><br>
+        • <code>docs/bom/hex6p-cost-sheets.md</code> &amp; <code>.csv</code><br>
+        • <code>cad/ar6s/ASSEMBLY.md</code> &amp; 8 <code>.stl</code> files<br>
+        • <code>cad/hex6p/ASSEMBLY.md</code> &amp; 6 <code>.stl</code> files
+      </p>
+    </div>
+    <div class="card">
+      <h3>Firmware, Vision &amp; Agent Sync</h3>
+      <p style="font-size:8.4pt;margin:0;line-height:1.45;">
+        • <code>firmware/arm_controller/</code> &amp; <code>stewart_controller/</code><br>
+        • <code>vision/laptop_vision_bridge.py</code> &amp; <code>stewart_ball_bridge.py</code><br>
+        • <code>AGENT_SYNC.md</code> &amp; <code>docs/taedyn-agent-prompt.md</code><br>
+        • <code>docs/north-star.md</code> (EE career blueprint)
+      </p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>HEXAPOD.INFO · PAGE 2 OF 2</span>
+    <span>Weekly rhythm: 30-min demo with JC + 1 bench log entry</span>
+  </div>
+</div>
+</body>
+</html>

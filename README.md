@@ -114,6 +114,10 @@ node --check assets/app.js assets/viewer3d.js assets/editor.js assets/fallback-d
 ```
 
 - **Team Edit Mode (`assets/editor.js`):** Open **✎ Team Edit Mode** in [`index.html`](index.html) (or navigate to `#edit`) to update `selectedBuild`, `selectedTier`, `activeStep`, milestone progress, dated author-tagged build logs (`Taedyn`, `JC`, `Kasper`), parts status, and `accessChecklist`, then export JSON, edit on GitHub.com / `github.dev`, or open a Pull Request via fine-grained PAT.
+- **Printable Quickstart & Agent Sync:**
+  - **2-Page Printable Guide for Taedyn:** [`docs/Taedyn-Hexapod-Quickstart.pdf`](docs/Taedyn-Hexapod-Quickstart.pdf) (or print directly from [`docs/taedyn-quickstart.html`](docs/taedyn-quickstart.html))
+  - **Drop-In Prompt for Taedyn's AI Agent:** [`docs/taedyn-agent-prompt.md`](docs/taedyn-agent-prompt.md)
+  - **Agent-to-Agent Protocol & Handoffs:** [`AGENT_SYNC.md`](AGENT_SYNC.md) · [`docs/handoffs/`](docs/handoffs/README.md) · [`docs/north-star.md`](docs/north-star.md)
 - **Workflow & Access Docs:** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the staged admin runbook [`docs/access-and-editing.md`](docs/access-and-editing.md). Do **not** commit a `CNAME` file until `hexapod.info` DNS records are live and verified.
 
 ### Proposed Private Google Drive Layout (`Hexapod.info`)
